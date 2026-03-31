@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Life Operating System · Find Your Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#1A1A1A;--ink-mid:#3D3D3D;--ink-light:#7A7A7A;
+  --ivory:#FAF8F4;--paper:#F2EEE7;--paper-mid:#E8E2D8;
+  --accent:var(--user-accent,#2D5A4E);
+  --accent-light:var(--user-accent-light,#EBF2EF);
+  --accent2:var(--user-accent2,#8B6F47);
+  --warn:#C4705A;--warn-pale:#F8EDE9;
+  --white:#FFFFFF;
+  --border:rgba(26,26,26,0.10);--border-mid:rgba(26,26,26,0.18);
+  --r:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--ivory);color:var(--ink);min-height:100vh;}
+.screen{display:none;min-height:100vh;}.screen.active{display:block;}
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,10,10,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:var(--white);border-radius:16px;padding:2rem;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:400;color:var(--ink);margin-bottom:0.5rem;}
+.modal-sub{font-size:13px;font-weight:300;color:var(--ink-light);line-height:1.6;margin-bottom:1.5rem;}
+.modal-label{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-light);margin-bottom:6px;display:block;}
+.modal-input{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--border-mid);border-radius:8px;padding:12px 14px;outline:none;transition:border-color 0.15s;}
+.modal-input:focus{border-color:var(--accent);background:var(--white);}
+.modal-note{font-size:11px;color:var(--ink-light);margin-top:8px;line-height:1.5;}
+.modal-actions{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap;}
+.btn-primary{padding:10px 24px;border:none;border-radius:8px;background:var(--accent);color:white;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;}
+.btn-primary:hover{opacity:0.85;}
+.btn-secondary{padding:10px 20px;border:1px solid var(--border-mid);border-radius:8px;background:transparent;color:var(--ink-mid);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+.btn-secondary:hover{background:var(--paper);}
+.btn-danger{padding:10px 20px;border:1px solid rgba(196,112,90,0.4);border-radius:8px;background:transparent;color:var(--warn);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+.btn-danger:hover{background:var(--warn-pale);}
+.key-status{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.key-dot{width:8px;height:8px;border-radius:50%;}
+.key-dot.set{background:#3D8C5A;}.key-dot.unset{background:var(--ink-light);}
+.key-status-text{font-size:12px;color:var(--ink-light);}
+
+/* ── QUIZ ── */
+#screen-quiz{background:var(--ivory);}
+.quiz-wrap{max-width:680px;margin:0 auto;padding:3rem 1.5rem 5rem;}
+.quiz-brand{text-align:center;margin-bottom:3rem;}
+.quiz-brand-word{font-family:'Cormorant Garamond',Georgia,serif;font-size:13px;font-weight:400;letter-spacing:0.22em;text-transform:uppercase;color:var(--ink-light);margin-bottom:0.5rem;}
+.quiz-brand-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-weight:300;color:var(--ink);line-height:1.2;}
+.quiz-brand-title em{font-style:italic;color:var(--accent);}
+.quiz-brand-sub{font-size:14px;font-weight:300;color:var(--ink-light);margin-top:0.75rem;line-height:1.6;}
+.quiz-progress-wrap{margin-bottom:2.5rem;}
+.quiz-progress-bar-bg{height:2px;background:var(--paper-mid);border-radius:2px;margin-bottom:8px;}
+.quiz-progress-bar{height:2px;background:var(--accent);border-radius:2px;transition:width 0.4s ease;}
+.quiz-progress-label{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-light);}
+.quiz-question{margin-bottom:2rem;}
+.q-number{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;}
+.q-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:400;color:var(--ink);line-height:1.4;margin-bottom:0.5rem;}
+.q-sub{font-size:13px;font-weight:300;color:var(--ink-light);line-height:1.5;margin-bottom:1.5rem;}
+.q-options{display:flex;flex-direction:column;gap:10px;}
+.q-option{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border:1px solid var(--border-mid);border-radius:var(--r);background:var(--white);cursor:pointer;transition:all 0.15s;text-align:left;width:100%;}
+.q-option:hover,.q-option.selected{border-color:var(--accent);background:var(--accent-light);}
+.q-option-marker{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-mid);flex-shrink:0;margin-top:1px;transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+.q-option.multi .q-option-marker{border-radius:4px;}
+.q-option.selected .q-option-marker{background:var(--accent);border-color:var(--accent);}
+.q-option.selected .q-option-marker::after{content:'';width:6px;height:6px;border-radius:50%;background:white;}
+.q-option.multi.selected .q-option-marker::after{content:'✓';font-size:11px;color:white;border-radius:0;}
+.q-option-text{flex:1;}
+.q-option-label{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px;}
+.q-option-desc{font-size:12px;font-weight:300;color:var(--ink-light);line-height:1.4;}
+.q-text-input{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);border:1px solid var(--border-mid);border-radius:var(--r);padding:14px 16px;outline:none;transition:border-color 0.15s;resize:none;height:80px;}
+.q-text-input:focus{border-color:var(--accent);}
+.q-multi-note{font-size:12px;color:var(--ink-light);font-style:italic;margin-bottom:12px;}
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;}
+.btn-quiz-back{padding:10px 20px;border:1px solid var(--border-mid);border-radius:var(--r);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink-mid);cursor:pointer;transition:all 0.15s;}
+.btn-quiz-back:hover{background:var(--paper);}
+.btn-quiz-next{padding:10px 28px;border:none;border-radius:var(--r);background:var(--accent);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;cursor:pointer;transition:all 0.15s;}
+.btn-quiz-next:hover{opacity:0.88;}
+
+/* ── GENERATING ── */
+#screen-generating{background:var(--ink);display:flex;align-items:center;justify-content:center;}
+.gen-inner{text-align:center;padding:2rem;}
+.gen-spinner{width:48px;height:48px;border:2px solid rgba(255,255,255,0.15);border-top-color:var(--accent);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 2rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gen-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:300;color:var(--ivory);margin-bottom:0.75rem;}
+.gen-sub{font-size:13px;font-weight:300;color:rgba(250,248,244,0.5);line-height:1.6;}
+.gen-step{font-size:12px;color:rgba(250,248,244,0.4);padding:4px 0;transition:color 0.3s;}
+.gen-step.done{color:rgba(250,248,244,0.8);}.gen-step.active{color:var(--ivory);}
+
+/* ── DASHBOARD ── */
+#screen-dashboard{background:var(--ivory);}
+.dash-root{max-width:920px;margin:0 auto;padding:2rem 1rem 5rem;}
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:1.25rem;border-bottom:1px solid var(--border-mid);margin-bottom:1.75rem;gap:12px;}
+.dash-wordmark{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:400;letter-spacing:0.02em;color:var(--accent);}
+.dash-name{font-size:12px;font-weight:300;color:var(--ink-light);margin-top:3px;}
+.dash-tagline{font-size:10px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-light);white-space:nowrap;padding-top:5px;}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn-hdr{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;background:transparent;border:1px solid var(--border-mid);border-radius:6px;padding:5px 10px;cursor:pointer;transition:all 0.15s;color:var(--ink-light);}
+.btn-hdr:hover{background:var(--paper);color:var(--ink);}
+.btn-hdr.active-key{border-color:rgba(61,140,90,0.4);color:#3D8C5A;}
+.btn-hdr.warn{border-color:rgba(196,112,90,0.4);color:var(--warn);}
+.btn-hdr.drive-connected{border-color:rgba(61,140,90,0.4);color:#3D8C5A;}
+
+/* ── TABS ── */
+.tab-nav{display:flex;gap:4px;margin-bottom:1.75rem;background:var(--paper);border-radius:12px;padding:5px;}
+.tab-btn{flex:1;padding:10px 12px;border:none;background:transparent;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:400;letter-spacing:0.07em;text-transform:uppercase;color:var(--ink-mid);cursor:pointer;transition:all 0.2s;}
+.tab-btn.active{background:var(--white);color:var(--accent);font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,0.08);}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,0.5);}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+
+/* ── SETTINGS PANEL ── */
+.settings-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem;}
+.settings-section{margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.settings-section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.settings-section-title{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-light);margin-bottom:1rem;}
+.quiz-answer-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:12px;}
+.quiz-answer-row:last-child{border-bottom:none;}
+.qa-question{font-size:12px;font-weight:500;color:var(--ink);flex:1;}
+.qa-answer{font-size:12px;color:var(--ink-light);flex:1;text-align:right;}
+.btn-edit-q{padding:4px 10px;border:1px solid var(--border-mid);border-radius:6px;background:transparent;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;color:var(--accent);transition:all 0.15s;flex-shrink:0;}
+.btn-edit-q:hover{background:var(--accent-light);}
+
+/* ── QUOTE CARD ── */
+.quote-card{background:var(--ink);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:14px;position:relative;}
+.quote-accent-line{width:2px;align-self:stretch;background:var(--accent);border-radius:2px;flex-shrink:0;}
+.quote-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:16px;font-style:italic;font-weight:300;color:var(--ivory);line-height:1.6;flex:1;}
+.quote-attribution{font-size:11px;font-weight:300;color:rgba(250,248,244,0.45);margin-top:6px;}
+.btn-new-quote{position:absolute;top:10px;right:12px;background:transparent;border:none;cursor:pointer;font-size:14px;color:rgba(250,248,244,0.3);transition:color 0.15s;padding:2px;}
+.btn-new-quote:hover{color:rgba(250,248,244,0.7);}
+
+/* ── CORE COMPONENTS ── */
+.section-label{font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-light);margin-bottom:10px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.card-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:400;color:var(--ink);margin-bottom:1rem;}
+.card-title em{font-style:italic;color:var(--accent);}
+
+/* ── SAVE BAR ── */
+.save-bar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:0.85rem 1.25rem;flex-wrap:wrap;}
+.save-bar-label{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-light);flex-shrink:0;}
+.entry-select{flex:1;min-width:160px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--border-mid);border-radius:8px;padding:7px 10px;outline:none;cursor:pointer;}
+.btn-act{padding:7px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;flex-shrink:0;}
+.btn-save{background:var(--accent);color:white;border:none;}.btn-save:hover{opacity:0.85;}
+.btn-new-entry{background:transparent;color:var(--ink-mid);border:1px solid var(--border-mid);}.btn-new-entry:hover{background:var(--paper);color:var(--accent);}
+.btn-del{background:transparent;color:var(--warn);border:1px solid rgba(196,112,90,0.3);}.btn-del:hover{background:var(--warn-pale);}
+.save-toast{font-size:11px;color:var(--accent);font-weight:600;opacity:0;transition:opacity 0.3s;flex-shrink:0;}
+.save-toast.show{opacity:1;}
+
+/* ── DRAWER ── */
+.entries-drawer{background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:1.25rem;overflow:hidden;}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.25rem;cursor:pointer;user-select:none;}
+.drawer-title{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-mid);}
+.drawer-meta{display:flex;align-items:center;gap:10px;}
+.drawer-count{font-size:11px;color:var(--ink-light);}
+.drawer-toggle{font-size:13px;color:var(--ink-light);}
+.drawer-body{display:none;border-top:1px solid var(--border);padding:0.5rem 1.25rem 0.75rem;}
+.drawer-body.open{display:block;}
+.entry-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);}
+.entry-row:last-child{border-bottom:none;}
+.entry-row-label{flex:1;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.entry-row-date{font-size:11px;color:var(--ink-light);flex-shrink:0;}
+.btn-open{padding:4px 11px;border:1px solid var(--border-mid);border-radius:6px;background:transparent;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;color:var(--accent);transition:all 0.15s;flex-shrink:0;}
+.btn-open:hover{background:var(--accent-light);}
+.btn-rm{padding:4px 8px;border:1px solid rgba(196,112,90,0.25);border-radius:6px;background:transparent;font-size:11px;cursor:pointer;color:var(--warn);transition:all 0.15s;flex-shrink:0;}
+.btn-rm:hover{background:var(--warn-pale);}
+.no-entries{font-size:12px;color:var(--ink-light);font-style:italic;padding:6px 0;}
+
+/* ── INPUTS ── */
+input[type="text"],input[type="date"],textarea{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--border-mid);border-radius:8px;padding:9px 12px;width:100%;outline:none;transition:border-color 0.15s,background 0.15s;resize:none;}
+input[type="text"]:focus,input[type="date"]:focus,textarea:focus{border-color:var(--accent);background:var(--white);}
+.textarea-sm{height:54px;}.textarea-md{height:76px;}
+select{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--border-mid);border-radius:8px;padding:7px 10px;outline:none;cursor:pointer;}
+
+/* ── PILLAR VITALS ── */
+.pillar-vitals-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.5rem;}
+.pv-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1rem 0.75rem;text-align:center;position:relative;overflow:hidden;}
+.pv-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pillar-color,var(--accent));}
+.pv-name{font-size:9px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--pillar-color,var(--accent));margin-bottom:6px;}
+.pv-score{font-size:28px;font-weight:600;color:var(--pillar-color,var(--accent));line-height:1;margin-bottom:4px;}
+.pv-score.dim{color:var(--ink-light);}
+.pv-bar-wrap{height:3px;background:var(--border);border-radius:2px;margin:6px 4px 4px;}
+.pv-bar{height:3px;border-radius:2px;background:var(--pillar-color,var(--accent));transition:width 0.6s ease;}
+.pv-trend{font-size:10px;color:var(--ink-light);margin-top:2px;}
+.pv-trend.up{color:#2D7A4E;}.pv-trend.down{color:var(--warn);}
+
+/* ── PILLAR PLAN CARDS ── */
+.pillar-plan-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem 1.1rem 1.5rem;position:relative;overflow:hidden;margin-bottom:10px;}
+.pillar-plan-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pillar-color,var(--accent));}
+.pillar-plan-name{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--pillar-color,var(--accent));margin-bottom:10px;}
+.action-line{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.action-line:last-child{margin-bottom:0;}
+.action-num{font-size:10px;font-weight:600;color:var(--ink-light);min-width:16px;}
+.action-line input{font-size:12px;padding:6px 9px;height:32px;}
+
+/* ── PILLAR RATINGS ── */
+.pillar-rating-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.25rem;}
+.pillar-rating-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:0.9rem 0.75rem;text-align:center;position:relative;overflow:hidden;}
+.pillar-rating-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pillar-color,var(--accent));}
+.prc-name{font-size:9px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.rating-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-bottom:6px;}
+.rdot{width:20px;height:20px;border-radius:50%;border:1px solid var(--border-mid);background:transparent;cursor:pointer;font-size:9px;font-weight:600;font-family:'DM Sans',sans-serif;color:var(--ink-light);transition:all 0.12s;display:flex;align-items:center;justify-content:center;}
+.rdot:hover{border-color:var(--accent);}
+.rdot.sel{color:white;}
+.prc-score-display{font-size:20px;font-weight:600;}
+
+/* ── YN / SCORE ── */
+.divider{height:1px;background:var(--border);margin:1.25rem 0;}
+.yn-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.yn-row:last-child{margin-bottom:0;}
+.yn-label{font-size:13px;color:var(--ink);flex:1;}
+.yn-btns{display:flex;gap:6px;}
+.yn-btn{width:36px;height:30px;border:1px solid var(--border-mid);border-radius:7px;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;color:var(--ink-mid);}
+.yn-btn.y-selected{background:var(--accent);border-color:var(--accent);color:white;}
+.yn-btn.n-selected{background:var(--warn);border-color:var(--warn);color:white;}
+.score-dots{display:flex;gap:5px;flex-wrap:wrap;}
+.score-dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-mid);background:transparent;cursor:pointer;font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;color:var(--ink-mid);transition:all 0.15s;display:flex;align-items:center;justify-content:center;}
+.score-dot.selected{background:var(--accent);border-color:var(--accent);color:white;}
+
+/* ── MISC ── */
+.big3-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.big3-row:last-child{margin-bottom:0;}
+.big3-num{width:26px;height:26px;border-radius:50%;background:var(--accent-light);border:1px solid var(--border-mid);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--accent);flex-shrink:0;}
+.highlight-field{background:var(--accent-light);border:1px solid rgba(45,90,78,0.18);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1rem;}
+.highlight-field .hf-label{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-weight:400;font-style:italic;color:var(--accent);display:block;margin-bottom:10px;line-height:1.5;}
+.highlight-field input{background:rgba(255,255,255,0.7);border-color:rgba(45,90,78,0.15);}
+.filter-prompt{background:var(--accent2);border-radius:12px;padding:1rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:14px;}
+.filter-diamond{width:8px;height:8px;background:rgba(255,255,255,0.6);transform:rotate(45deg);flex-shrink:0;}
+.filter-prompt-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:16px;font-style:italic;color:white;}
+.identity-bar{background:var(--ink);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin-top:1.5rem;}
+.identity-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;font-style:italic;color:var(--ivory);letter-spacing:0.02em;}
+.pillar-full-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:10px;}
+.pillar-full-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.pillar-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.review-q{font-size:12px;font-weight:300;color:var(--ink-light);margin-bottom:10px;line-height:1.6;font-style:italic;}
+.win-adj-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+.win-adj-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-light);margin-bottom:6px;}
+.trend-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;}
+.trend-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.trend-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;font-weight:400;color:var(--ink);}
+.trend-toggles{display:flex;gap:4px;}
+.trend-btn{padding:5px 12px;border:1px solid var(--border-mid);border-radius:7px;background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;color:var(--ink-mid);transition:all 0.15s;}
+.trend-btn.active{background:var(--accent);border-color:var(--accent);color:white;}
+.trend-no-data{text-align:center;padding:2rem;font-size:12px;color:var(--ink-light);font-style:italic;}
+.ai-insights-card{background:var(--ink);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.ai-insights-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-weight:400;font-style:italic;color:var(--ivory);margin-bottom:1rem;display:flex;align-items:center;gap:10px;}
+.ai-section{margin-bottom:1rem;}.ai-section:last-child{margin-bottom:0;}
+.ai-section-label{font-size:9px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-light);margin-bottom:6px;}
+.ai-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;font-size:13px;color:var(--ivory);line-height:1.5;font-weight:300;}
+.ai-bullet{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.ai-bullet.goal{background:#B8965A;}.ai-bullet.risk{background:var(--warn);}.ai-bullet.blind{background:#7A9E8A;}
+.ai-loading{font-size:12px;font-style:italic;color:var(--ink-light);}
+.btn-gen-insights{padding:8px 18px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;background:#B8965A;color:#2C1A00;border:none;margin-top:0.75rem;}
+.btn-gen-insights:hover{opacity:0.85;}.btn-gen-insights:disabled{opacity:0.4;cursor:not-allowed;}
+.next-week-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1rem;}
+.nw-card{background:var(--accent-light);border-radius:12px;padding:1.1rem;}
+.nw-card-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.nw-card input{margin-bottom:7px;background:rgba(255,255,255,0.7);}
+.nw-card textarea{background:rgba(255,255,255,0.7);}
+.pattern-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1rem;}
+.truth-box{background:var(--warn-pale);border:1px solid rgba(196,112,90,0.25);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1rem;}
+.truth-label{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-style:italic;color:var(--warn);margin-bottom:10px;display:block;line-height:1.5;}
+.risk-card{background:var(--warn-pale);border:1px solid rgba(196,112,90,0.2);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1rem;}
+.risk-q{font-size:12px;font-weight:300;color:var(--ink-light);margin-bottom:9px;font-style:italic;}
+.mantra-box{background:var(--ink);border-radius:12px;padding:1.1rem 1.5rem;margin-bottom:1rem;}
+.mantra-line{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.mantra-line:last-child{margin-bottom:0;}
+.mantra-dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+.mantra-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:13px;font-style:italic;color:var(--ivory);line-height:1.6;}
+.pattern-auto-note{font-size:11px;color:var(--accent);font-style:italic;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+
+/* ── DRIVE STATUS ── */
+.drive-status-bar{background:var(--accent-light);border:1px solid rgba(45,90,78,0.2);border-radius:10px;padding:0.75rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.drive-status-text{font-size:12px;color:var(--accent);font-weight:500;}
+.drive-status-sub{font-size:11px;color:var(--ink-light);}
+
+@media(max-width:640px){
+  .pillar-vitals-grid,.pillar-rating-grid{grid-template-columns:repeat(3,1fr);}
+  .next-week-grid,.win-adj-row{grid-template-columns:1fr;}
+  .quiz-brand-title{font-size:28px;}
+  .header-actions{gap:4px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ MODALS ══════════════════════════════════════ -->
+
+<!-- API Key Modal -->
+<div class="modal-overlay hidden" id="modal-apikey">
+  <div class="modal-box">
+    <div class="modal-title">AI Features Setup</div>
+    <div class="modal-sub">To enable AI-generated quotes, weekly insights, and your personalized dashboard, enter your Anthropic API key. It's stored only in your browser — never sent anywhere except directly to Anthropic's API.</div>
+    <label class="modal-label" for="apikey-input">Anthropic API Key</label>
+    <input class="modal-input" type="password" id="apikey-input" placeholder="sk-ant-api03-…" autocomplete="off"/>
+    <div class="modal-note">Get a free key at <strong>console.anthropic.com</strong> → API Keys. Your key stays in your browser's local storage and is never shared.</div>
+    <div class="key-status" id="key-status-display" style="margin-top:12px;display:none;">
+      <div class="key-dot" id="key-status-dot"></div>
+      <div class="key-status-text" id="key-status-text"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+      <button class="btn-secondary" onclick="closeModal('modal-apikey')">Cancel</button>
+      <button class="btn-danger" id="btn-clear-key" onclick="clearApiKey()" style="display:none;">Remove Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Quiz Answer Modal -->
+<div class="modal-overlay hidden" id="modal-edit-quiz">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-title" id="edit-modal-title">Edit Answer</div>
+    <div class="modal-sub" id="edit-modal-sub">Changing this will update your dashboard and all future entries. Past saved entries won't be affected.</div>
+    <div id="edit-modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveQuizEdit()">Update Dashboard</button>
+      <button class="btn-secondary" onclick="closeModal('modal-edit-quiz')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Drive Modal -->
+<div class="modal-overlay hidden" id="modal-drive">
+  <div class="modal-box">
+    <div class="modal-title">Google Drive Backup</div>
+    <div class="modal-sub">Back up all your entries and settings to Google Drive, or restore from a previous backup. Your data is saved as a JSON file in your Drive.</div>
+    <div id="drive-auth-section">
+      <div class="modal-note" style="margin-bottom:1rem;background:var(--paper);padding:12px;border-radius:8px;line-height:1.7;">
+        <strong>To connect Google Drive:</strong><br>
+        1. Click <strong>Download Backup</strong> to save your data as a JSON file.<br>
+        2. Upload that file to your Google Drive manually, or use it to restore later.<br><br>
+        <em>For automatic sync, a Google Cloud project with Drive API is required — see the Setup Guide below.</em>
+      </div>
+    </div>
+    <div id="drive-gapi-section">
+      <label class="modal-label" for="drive-client-id">Google Client ID <span style="font-weight:300;text-transform:none;letter-spacing:0;">(optional — for auto-sync)</span></label>
+      <input class="modal-input" type="text" id="drive-client-id" placeholder="your-client-id.apps.googleusercontent.com"/>
+      <div class="modal-note">Create a project at <strong>console.cloud.google.com</strong>, enable Drive API, create an OAuth 2.0 client ID (Web application), add your GitHub Pages URL as an authorized origin.</div>
+    </div>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button class="btn-primary" onclick="downloadBackup()">⬇ Download Backup</button>
+      <button class="btn-secondary" onclick="triggerRestore()">⬆ Restore from File</button>
+      <button class="btn-secondary" id="btn-gdrive-connect" onclick="initGoogleDrive()">Connect Drive</button>
+      <button class="btn-secondary" onclick="closeModal('modal-drive')">Close</button>
+    </div>
+    <input type="file" id="restore-file-input" accept=".json" style="display:none;" onchange="restoreFromFile(this)"/>
+    <div id="drive-feedback" style="margin-top:12px;font-size:12px;color:var(--accent);display:none;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ QUIZ SCREEN ══════════════════════════════════════ -->
+<div class="screen active" id="screen-quiz">
+  <div class="quiz-wrap">
+    <div class="quiz-brand">
+      <div class="quiz-brand-word">Life Operating System</div>
+      <div class="quiz-brand-title">Find Your <em>Foundation</em></div>
+      <div class="quiz-brand-sub">Answer 10 questions and we'll build a personalized life tracking system — your pillars, your identity, your non-negotiables.</div>
+    </div>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar-bg"><div class="quiz-progress-bar" id="quiz-progress" style="width:0%"></div></div>
+      <div class="quiz-progress-label" id="quiz-progress-label">Question 1 of 10</div>
+    </div>
+    <div id="quiz-question-container"></div>
+    <div class="quiz-nav">
+      <button class="btn-quiz-back" id="btn-back" onclick="quizBack()" style="visibility:hidden;">← Back</button>
+      <button class="btn-quiz-next" id="btn-next" onclick="quizNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ GENERATING SCREEN ══════════════════════════════════════ -->
+<div class="screen" id="screen-generating">
+  <div class="gen-inner">
+    <div class="gen-spinner"></div>
+    <div class="gen-title">Building your system…</div>
+    <div class="gen-sub">Personalizing your pillars, identity statement,<br>and non-negotiables.</div>
+    <div class="gen-steps" id="gen-steps" style="margin-top:2rem;text-align:left;display:inline-block;">
+      <div class="gen-step active" id="gstep-1">◦ Analyzing your answers</div>
+      <div class="gen-step" id="gstep-2">◦ Defining your life pillars</div>
+      <div class="gen-step" id="gstep-3">◦ Crafting your identity statement</div>
+      <div class="gen-step" id="gstep-4">◦ Setting your non-negotiables</div>
+      <div class="gen-step" id="gstep-5">◦ Writing your opening quote</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ DASHBOARD SCREEN ══════════════════════════════════════ -->
+<div class="screen" id="screen-dashboard">
+  <div class="dash-root">
+    <div class="dash-header">
+      <div>
+        <div class="dash-wordmark">Life Operating System</div>
+        <div class="dash-name" id="dash-username"></div>
+      </div>
+      <div class="header-actions">
+        <div class="dash-tagline" id="dash-tagline">Living with intention</div>
+        <button class="btn-hdr" id="btn-hdr-key" onclick="openApiKeyModal()">API Key</button>
+        <button class="btn-hdr" onclick="openDriveModal()">Drive Backup</button>
+        <button class="btn-hdr" onclick="showTab('settings',document.querySelector(\'[data-tab=settings]\'))">Settings</button>
+        <button class="btn-hdr warn" onclick="resetToQuiz()">Restart</button>
+      </div>
+    </div>
+
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="overview" onclick="showTab('overview',this)">Overview</button>
+      <button class="tab-btn" data-tab="weekly" onclick="showTab('weekly',this)">Weekly Plan</button>
+      <button class="tab-btn" data-tab="daily" onclick="showTab('daily',this)">Daily Tracker</button>
+      <button class="tab-btn" data-tab="review" onclick="showTab('review',this)">Weekly Review</button>
+      <button class="tab-btn" data-tab="settings" onclick="showTab('settings',this)">Settings</button>
+    </nav>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="section-label">Your Pillar Vitals</div>
+      <div class="pillar-vitals-grid" id="pillar-vitals-grid"></div>
+      <div class="trend-card">
+        <div class="trend-header">
+          <div class="trend-title">Pillar Trend</div>
+          <div class="trend-toggles">
+            <button class="trend-btn active" onclick="setTrendWindow('week',this)">Week</button>
+            <button class="trend-btn" onclick="setTrendWindow('month',this)">Month</button>
+            <button class="trend-btn" onclick="setTrendWindow('year',this)">Year</button>
+          </div>
+        </div>
+        <div style="position:relative;height:220px;">
+          <canvas id="trendChart"></canvas>
+          <div class="trend-no-data" id="trend-no-data">No entries yet — start logging to see your trends.</div>
+        </div>
+      </div>
+      <div class="section-label" style="margin-top:0.5rem;">Your Identity Statement</div>
+      <div class="mantra-box" id="identity-mantra"></div>
+      <div class="section-label" style="margin-top:1.5rem;">Non-Negotiables</div>
+      <div id="non-negotiables-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem;"></div>
+    </div>
+
+    <!-- WEEKLY TAB -->
+    <div class="tab-panel" id="tab-weekly">
+      <div class="save-bar">
+        <span class="save-bar-label">Entry</span>
+        <select id="weekly-select" onchange="loadEntry('weekly')"><option value="">— new entry —</option></select>
+        <button class="btn-act btn-new-entry" onclick="newEntry('weekly')">+ New</button>
+        <button class="btn-act btn-save" onclick="saveEntry('weekly')">Save</button>
+        <button class="btn-act btn-del" onclick="deleteEntry('weekly')">Delete</button>
+        <span class="save-toast" id="weekly-toast">Saved ✓</span>
+      </div>
+      <div class="entries-drawer">
+        <div class="drawer-header" onclick="toggleDrawer('weekly')">
+          <span class="drawer-title">Saved Weekly Plans</span>
+          <div class="drawer-meta"><span class="drawer-count" id="weekly-count">0 saved</span><span class="drawer-toggle" id="weekly-toggle">▸</span></div>
+        </div>
+        <div class="drawer-body" id="weekly-body"><div class="no-entries">No saved entries yet.</div></div>
+      </div>
+      <div id="weekly-form">
+        <div class="quote-card">
+          <div class="quote-accent-line"></div>
+          <div style="flex:1;"><div class="quote-text" id="weekly-quote-text">…</div><div class="quote-attribution" id="weekly-quote-attr"></div></div>
+          <button class="btn-new-quote" onclick="fetchQuote('weekly')" title="New quote">↺</button>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-end;margin-bottom:1.25rem;">
+          <div><div class="section-label">Week of</div><input type="date" id="w-date" style="width:190px;"/></div>
+        </div>
+        <div class="section-label">Rate Each Pillar This Week (1–10)</div>
+        <div class="pillar-rating-grid" id="weekly-rating-grid"></div>
+        <div class="highlight-field">
+          <span class="hf-label">If I did one thing right this week, what would make everything else better?</span>
+          <input type="text" id="w-standard" placeholder="My one weekly standard…"/>
+        </div>
+        <div class="card">
+          <div class="card-title">Big 3 <em>Priorities</em></div>
+          <div class="big3-row"><div class="big3-num">1</div><input type="text" id="w-p1" placeholder="Top outcome #1…"/></div>
+          <div class="big3-row"><div class="big3-num">2</div><input type="text" id="w-p2" placeholder="Top outcome #2…"/></div>
+          <div class="big3-row"><div class="big3-num">3</div><input type="text" id="w-p3" placeholder="Top outcome #3…"/></div>
+        </div>
+        <div class="section-label">Pillar Actions</div>
+        <div id="weekly-pillar-actions"></div>
+        <div class="identity-bar"><div class="identity-text" id="weekly-identity-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- DAILY TAB -->
+    <div class="tab-panel" id="tab-daily">
+      <div class="save-bar">
+        <span class="save-bar-label">Entry</span>
+        <select id="daily-select" onchange="loadEntry('daily')"><option value="">— new entry —</option></select>
+        <button class="btn-act btn-new-entry" onclick="newEntry('daily')">+ New</button>
+        <button class="btn-act btn-save" onclick="saveEntry('daily')">Save</button>
+        <button class="btn-act btn-del" onclick="deleteEntry('daily')">Delete</button>
+        <span class="save-toast" id="daily-toast">Saved ✓</span>
+      </div>
+      <div class="entries-drawer">
+        <div class="drawer-header" onclick="toggleDrawer('daily')">
+          <span class="drawer-title">Saved Daily Entries</span>
+          <div class="drawer-meta"><span class="drawer-count" id="daily-count">0 saved</span><span class="drawer-toggle" id="daily-toggle">▸</span></div>
+        </div>
+        <div class="drawer-body" id="daily-body"><div class="no-entries">No saved entries yet.</div></div>
+      </div>
+      <div id="daily-form">
+        <div class="quote-card">
+          <div class="quote-accent-line"></div>
+          <div style="flex:1;"><div class="quote-text" id="daily-quote-text">…</div><div class="quote-attribution" id="daily-quote-attr"></div></div>
+          <button class="btn-new-quote" onclick="fetchQuote('daily')" title="New quote">↺</button>
+        </div>
+        <div style="display:flex;gap:14px;margin-bottom:1.25rem;align-items:flex-end;">
+          <div style="flex:0 0 auto;"><div class="section-label">Date</div><input type="date" id="d-date" style="width:190px;"/></div>
+          <div style="flex:1;"><div class="section-label">What would make today a win?</div><input type="text" id="d-win" placeholder="One clear win for today…"/></div>
+        </div>
+        <div class="section-label">Rate Each Pillar Today (1–10)</div>
+        <div class="pillar-rating-grid" id="daily-rating-grid"></div>
+        <div class="section-label">Morning · Top 3 Priorities</div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="big3-row"><div class="big3-num">1</div><input type="text" id="d-p1" placeholder="Priority #1…"/></div>
+          <div class="big3-row"><div class="big3-num">2</div><input type="text" id="d-p2" placeholder="Priority #2…"/></div>
+          <div class="big3-row"><div class="big3-num">3</div><input type="text" id="d-p3" placeholder="Priority #3…"/></div>
+        </div>
+        <div class="risk-card">
+          <div class="section-label" style="margin-bottom:6px;">Awareness Check</div>
+          <div class="risk-q" id="daily-risk-q">Where might I abandon myself today?</div>
+          <textarea class="textarea-sm" id="d-risk" placeholder="Name the risk before it happens…" style="width:100%;background:rgba(255,255,255,0.6);"></textarea>
+        </div>
+        <div class="filter-prompt"><div class="filter-diamond"></div><div class="filter-prompt-text" id="daily-filter-prompt">Does this align with who I'm becoming?</div></div>
+        <div class="divider"></div>
+        <div class="section-label" style="margin-bottom:14px;">Evening Reflection</div>
+        <div class="card" style="margin-bottom:1rem;" id="daily-yn-card"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="section-label">Energy Level (1–10)</div>
+            <div class="score-dots" id="d-energy" style="margin-top:2px;">
+              <button class="score-dot" onclick="selectScore(this,'d-energy')">1</button><button class="score-dot" onclick="selectScore(this,'d-energy')">2</button><button class="score-dot" onclick="selectScore(this,'d-energy')">3</button><button class="score-dot" onclick="selectScore(this,'d-energy')">4</button><button class="score-dot" onclick="selectScore(this,'d-energy')">5</button><button class="score-dot" onclick="selectScore(this,'d-energy')">6</button><button class="score-dot" onclick="selectScore(this,'d-energy')">7</button><button class="score-dot" onclick="selectScore(this,'d-energy')">8</button><button class="score-dot" onclick="selectScore(this,'d-energy')">9</button><button class="score-dot" onclick="selectScore(this,'d-energy')">10</button>
+            </div>
+          </div>
+          <div><div class="section-label">Where did I abandon myself?</div><textarea class="textarea-sm" id="d-abandon" placeholder="Be honest." style="width:100%;"></textarea></div>
+        </div>
+        <div><div class="section-label">One win from today</div><textarea class="textarea-sm" id="d-daywin" placeholder="Acknowledge it." style="width:100%;"></textarea></div>
+        <div class="identity-bar"><div class="identity-text" id="daily-identity-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- REVIEW TAB -->
+    <div class="tab-panel" id="tab-review">
+      <div class="save-bar">
+        <span class="save-bar-label">Entry</span>
+        <select id="review-select" onchange="loadEntry('review')"><option value="">— new entry —</option></select>
+        <button class="btn-act btn-new-entry" onclick="newEntry('review')">+ New</button>
+        <button class="btn-act btn-save" onclick="saveEntry('review')">Save</button>
+        <button class="btn-act btn-del" onclick="deleteEntry('review')">Delete</button>
+        <span class="save-toast" id="review-toast">Saved ✓</span>
+      </div>
+      <div class="entries-drawer">
+        <div class="drawer-header" onclick="toggleDrawer('review')">
+          <span class="drawer-title">Saved Weekly Reviews</span>
+          <div class="drawer-meta"><span class="drawer-count" id="review-count">0 saved</span><span class="drawer-toggle" id="review-toggle">▸</span></div>
+        </div>
+        <div class="drawer-body" id="review-body"><div class="no-entries">No saved entries yet.</div></div>
+      </div>
+      <div id="review-form">
+        <div class="quote-card">
+          <div class="quote-accent-line"></div>
+          <div style="flex:1;"><div class="quote-text" id="review-quote-text">…</div><div class="quote-attribution" id="review-quote-attr"></div></div>
+          <button class="btn-new-quote" onclick="fetchQuote('review')" title="New quote">↺</button>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-end;margin-bottom:1.25rem;">
+          <div style="flex:0 0 auto;"><div class="section-label">Week of</div><input type="date" id="r-date" style="width:190px;"/></div>
+          <div style="flex:1;"><div class="section-label">Overall Alignment Score (1–10)</div>
+            <div class="score-dots" id="r-align"><button class="score-dot" onclick="selectScore(this,'r-align')">1</button><button class="score-dot" onclick="selectScore(this,'r-align')">2</button><button class="score-dot" onclick="selectScore(this,'r-align')">3</button><button class="score-dot" onclick="selectScore(this,'r-align')">4</button><button class="score-dot" onclick="selectScore(this,'r-align')">5</button><button class="score-dot" onclick="selectScore(this,'r-align')">6</button><button class="score-dot" onclick="selectScore(this,'r-align')">7</button><button class="score-dot" onclick="selectScore(this,'r-align')">8</button><button class="score-dot" onclick="selectScore(this,'r-align')">9</button><button class="score-dot" onclick="selectScore(this,'r-align')">10</button></div>
+          </div>
+        </div>
+        <div class="section-label">Pillar Reflection</div>
+        <div id="review-pillar-cards"></div>
+        <div class="divider" style="margin:1.5rem 0;"></div>
+        <div class="pattern-card">
+          <div class="section-label">Pattern Awareness</div>
+          <div class="pattern-auto-note" id="pattern-auto-note" style="display:none;"><span style="width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;display:inline-block;"></span><span id="pattern-auto-text" style="margin-left:6px;"></span></div>
+          <div class="review-q" style="margin-bottom:10px;">What pattern is repeating?</div>
+          <textarea class="textarea-md" id="r-pattern" placeholder="Notice recurring behavior…" style="width:100%;background:rgba(255,255,255,0.65);"></textarea>
+        </div>
+        <div class="truth-box">
+          <span class="truth-label">Truth Check · What am I avoiding?</span>
+          <textarea class="textarea-md" id="r-truth" placeholder="This is a sacred space. Be fully honest." style="width:100%;background:rgba(255,255,255,0.6);"></textarea>
+        </div>
+        <div class="section-label">Next Week · AI-Powered Insights</div>
+        <div class="ai-insights-card">
+          <div class="ai-insights-title"><span style="width:8px;height:8px;border-radius:50%;background:#B8965A;flex-shrink:0;"></span>Suggested focus for next week</div>
+          <div id="ai-insights-body"><div class="ai-loading">Generate insights based on your pillar ratings and weekly data.</div></div>
+          <button class="btn-gen-insights" id="btn-insights" onclick="generateInsights()">Generate Insights</button>
+        </div>
+        <div class="section-label" style="margin-top:1rem;">Next Week · Your Plans</div>
+        <div class="next-week-grid">
+          <div class="nw-card"><div class="nw-card-label">Big 3 Priorities</div><input type="text" id="r-nw1" placeholder="#1…"/><input type="text" id="r-nw2" placeholder="#2…"/><input type="text" id="r-nw3" placeholder="#3…" style="margin-bottom:0;"/></div>
+          <div class="nw-card"><div class="nw-card-label">One Standard</div><textarea class="textarea-md" id="r-nw-standard" placeholder="If I did one thing right…" style="width:100%;"></textarea></div>
+          <div class="nw-card"><div class="nw-card-label">Boundary to Enforce</div><textarea class="textarea-md" id="r-nw-boundary" placeholder="The boundary I will not move on…" style="width:100%;"></textarea></div>
+        </div>
+        <div class="identity-bar"><div class="identity-text" id="review-identity-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="settings-panel">
+        <!-- API Key -->
+        <div class="settings-section">
+          <div class="settings-section-title">AI Configuration</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:4px;">Anthropic API Key</div>
+              <div class="key-status" id="settings-key-status">
+                <div class="key-dot unset" id="settings-key-dot"></div>
+                <div class="key-status-text" id="settings-key-text">No key saved — AI features disabled</div>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="openApiKeyModal()" style="padding:8px 16px;font-size:12px;">Manage Key</button>
+          </div>
+        </div>
+
+        <!-- Quiz Answers -->
+        <div class="settings-section">
+          <div class="settings-section-title">Your Quiz Answers</div>
+          <div style="font-size:12px;color:var(--ink-light);margin-bottom:1rem;line-height:1.5;">Edit any answer below. Changes update your dashboard and future entries immediately — past saved entries are preserved as-is.</div>
+          <div id="quiz-answers-list"></div>
+        </div>
+
+        <!-- Data & Backup -->
+        <div class="settings-section">
+          <div class="settings-section-title">Data & Backup</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:var(--paper);border-radius:10px;padding:1rem;">
+              <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px;">Download Backup</div>
+              <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.4;">Save all your entries and settings as a JSON file.</div>
+              <button class="btn-primary" onclick="downloadBackup()" style="padding:7px 14px;font-size:11px;">⬇ Download</button>
+            </div>
+            <div style="background:var(--paper);border-radius:10px;padding:1rem;">
+              <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px;">Restore from Backup</div>
+              <div style="font-size:11px;color:var(--ink-light);margin-bottom:10px;line-height:1.4;">Load entries from a previously downloaded backup file.</div>
+              <button class="btn-secondary" onclick="triggerRestore()" style="padding:7px 14px;font-size:11px;">⬆ Restore</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section">
+          <div class="settings-section-title">Danger Zone</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px;">Reset Everything</div>
+              <div style="font-size:12px;color:var(--ink-light);">Clears your profile and restarts the quiz. Saved entries are deleted.</div>
+            </div>
+            <button class="btn-danger" onclick="resetToQuiz()">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .dash-root -->
+</div><!-- #screen-dashboard -->
+
+<input type="file" id="restore-file-input" accept=".json" style="display:none;" onchange="restoreFromFile(this)"/>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   QUIZ DATA
+════════════════════════════════════════════════════════════ */
+var QUIZ=[
+  {id:'name',type:'text',text:'What\'s your name?',sub:'This will personalize your dashboard.',placeholder:'Your first name…'},
+  {id:'lifeAreas',type:'multi',text:'Which areas of life feel most important to you right now?',sub:'Choose up to 4. These become your life pillars.',max:4,options:[
+    {val:'romantic',label:'Romantic relationships',desc:'Dating, partnership, intimacy'},
+    {val:'family',label:'Family & close friends',desc:'Parents, siblings, deep friendships'},
+    {val:'career',label:'Career & professional growth',desc:'Work, ambition, skills, advancement'},
+    {val:'business',label:'Business & entrepreneurship',desc:'Building, creating, leading a venture'},
+    {val:'health',label:'Physical health & fitness',desc:'Body, energy, movement, nutrition'},
+    {val:'mental',label:'Mental & emotional wellbeing',desc:'Mindset, therapy, inner peace'},
+    {val:'creativity',label:'Creativity & expression',desc:'Art, writing, music, making things'},
+    {val:'faith',label:'Spirituality & faith',desc:'Religion, meaning, connection to something larger'},
+    {val:'community',label:'Community & service',desc:'Giving back, belonging, impact'},
+    {val:'finances',label:'Financial freedom',desc:'Wealth, security, abundance'},
+    {val:'self',label:'Personal integrity & self-mastery',desc:'Discipline, boundaries, follow-through'}
+  ]},
+  {id:'coreStruggle',type:'single',text:'What is your biggest recurring challenge?',sub:'Be honest — this shapes your non-negotiables.',options:[
+    {val:'boundaries',label:'Setting and holding boundaries',desc:'Saying no, enforcing limits'},
+    {val:'consistency',label:'Staying consistent',desc:'Starting strong but losing momentum'},
+    {val:'overthinking',label:'Overthinking and self-doubt',desc:'Getting stuck in your head'},
+    {val:'balance',label:'Work-life balance',desc:'Feeling stretched too thin'},
+    {val:'selfcare',label:'Prioritizing myself',desc:'Putting others first'},
+    {val:'clarity',label:'Knowing what I actually want',desc:'Feeling lost or unclear on direction'}
+  ]},
+  {id:'motivation',type:'single',text:'What motivates you most deeply?',sub:'This shapes your core identity statement.',options:[
+    {val:'legacy',label:'Building a legacy',desc:'Creating something that outlasts me'},
+    {val:'freedom',label:'Freedom & autonomy',desc:'Living life on my own terms'},
+    {val:'growth',label:'Becoming my best self',desc:'Constant evolution and mastery'},
+    {val:'connection',label:'Deep human connection',desc:'Love, belonging, meaningful relationships'},
+    {val:'impact',label:'Making a difference',desc:'Contributing to something greater'},
+    {val:'peace',label:'Inner peace & fulfillment',desc:'Feeling whole, present, and enough'}
+  ]},
+  {id:'identity',type:'single',text:'Which statement feels most true to who you\'re becoming?',sub:'Choose the one that gives you quiet power.',options:[
+    {val:'aligned',label:'I act from values, not fear or approval',desc:'Integrity over people-pleasing'},
+    {val:'disciplined',label:'I do what I said I would do',desc:'My word to myself is sacred'},
+    {val:'worthy',label:'I am worthy of what I desire',desc:'I stop shrinking and start claiming'},
+    {val:'free',label:'I choose myself without guilt',desc:'My needs matter. I am allowed.'},
+    {val:'creator',label:'I build — I don\'t wait',desc:'I take action and trust the momentum'}
+  ]},
+  {id:'selfLeadership',type:'multi',text:'Where do you most often abandon yourself?',sub:'Select all that apply.',max:3,options:[
+    {val:'overgive',label:'Overgiving emotionally',desc:'Pouring into others when depleted'},
+    {val:'overexplain',label:'Over-explaining or justifying',desc:'Defending choices to people who didn\'t ask'},
+    {val:'avoid',label:'Avoiding hard conversations',desc:'Keeping peace at the cost of truth'},
+    {val:'compare',label:'Comparing myself to others'},
+    {val:'peoplepleasing',label:'People-pleasing',desc:'Saying yes when every part of me means no'},
+    {val:'procrastinate',label:'Procrastination',desc:'Delaying what matters most'},
+    {val:'numbing',label:'Numbing or escaping',desc:'Using distractions to avoid feeling'}
+  ]},
+  {id:'healthNonNeg',type:'multi',text:'Which health habits are non-negotiable for you?',sub:'These become your daily anchors.',max:4,options:[
+    {val:'sleep',label:'Sleep by a set time',desc:'e.g. in bed by 10pm on weeknights'},
+    {val:'workout',label:'Regular workouts',desc:'Movement as a non-optional commitment'},
+    {val:'nutrition',label:'Intentional nutrition',desc:'Eating in alignment with your goals'},
+    {val:'water',label:'Daily hydration'},
+    {val:'meditation',label:'Meditation or stillness'},
+    {val:'nophone',label:'No phone first thing',desc:'Protecting the morning for yourself'},
+    {val:'journaling',label:'Journaling or reflection'}
+  ]},
+  {id:'timeframe',type:'single',text:'What timeframe are you focused on right now?',options:[
+    {val:'now',label:'The next 90 days',desc:'Short-term focus and momentum'},
+    {val:'year',label:'This year',desc:'Annual arc and seasonal goals'},
+    {val:'long',label:'The next 3–5 years',desc:'Long-game vision and milestones'},
+    {val:'always',label:'Always — this is a lifelong practice'}
+  ]},
+  {id:'tone',type:'single',text:'What tone do you need from your system?',sub:'How should your dashboard speak to you?',options:[
+    {val:'firm',label:'Direct and firm',desc:'No softening — just truth'},
+    {val:'warm',label:'Warm and encouraging',desc:'Compassionate but clear accountability'},
+    {val:'curious',label:'Curious and exploratory',desc:'Less judgment, more investigation'},
+    {val:'fierce',label:'Fierce and expansive',desc:'Bold, audacious, unapologetic energy'}
+  ]},
+  {id:'colorVibe',type:'single',text:'Which visual identity feels most like you?',sub:'Your dashboard will adapt to this palette.',options:[
+    {val:'forest',label:'Earthy & grounded',desc:'Deep greens, warm browns, natural tones'},
+    {val:'slate',label:'Clean & minimal',desc:'Cool slate, crisp whites, quiet confidence'},
+    {val:'ember',label:'Bold & warm',desc:'Burnt orange, terracotta, rich amber'},
+    {val:'ink',label:'Dark & editorial',desc:'Deep navy, charcoal, refined contrast'},
+    {val:'rose',label:'Soft & intentional',desc:'Dusty rose, muted gold, soft cream'}
+  ]}
+];
+
+var QUIZ_LABELS={
+  name:'Your name',lifeAreas:'Life pillars',coreStruggle:'Biggest challenge',motivation:'Core motivation',
+  identity:'Identity statement',selfLeadership:'Self-abandonment patterns',healthNonNeg:'Health non-negotiables',
+  timeframe:'Timeframe focus',tone:'System tone',colorVibe:'Visual palette'
+};
+
+var COLOR_THEMES={
+  forest:{accent:'#2D5A4E',accentLight:'#EBF2EF',accent2:'#8B6F47'},
+  slate:{accent:'#3D4F6B',accentLight:'#ECF0F6',accent2:'#7A8CA0'},
+  ember:{accent:'#A0452D',accentLight:'#F6EDE9',accent2:'#B87C3A'},
+  ink:{accent:'#1E2A3A',accentLight:'#E8ECF1',accent2:'#5A6A7A'},
+  rose:{accent:'#8B5E72',accentLight:'#F5ECF0',accent2:'#B8965A'}
+};
+
+var PILLAR_MAP={
+  romantic:{label:'Partner / Dating',color:'#A06080',qs:['Did I act from clarity or emotion?','Did I overgive or overextend?','Did I honor my standards?']},
+  family:{label:'Family & Friends',color:'#B8965A',qs:['Did I show up intentionally?','Did I give without draining myself?']},
+  career:{label:'Career',color:'#4A6E5A',qs:['What did I produce?','Did I focus on high-impact work?']},
+  business:{label:'Business',color:'#3D5C7A',qs:['What did I build or advance?','Did I stay strategic over reactive?']},
+  health:{label:'Health',color:'#5A8C6E',qs:['Did I take care of my body?','Did I honor my non-negotiables?']},
+  mental:{label:'Mental Wellbeing',color:'#7A6090',qs:['Did I regulate well?','Did I give myself space to process?']},
+  creativity:{label:'Creativity',color:'#A06840',qs:['Did I make something?','Did I protect creative time?']},
+  faith:{label:'Spirituality',color:'#6A7A8B',qs:['Did I connect to something larger?','Did I act from my values?']},
+  community:{label:'Community',color:'#5A8070',qs:['Did I give back?','Did I show up for others?']},
+  finances:{label:'Finances',color:'#7A8050',qs:['Did I act with financial intention?','Did I make progress on wealth goals?']},
+  self:{label:'Self-Leadership',color:'#3A3A3A',qs:['Did I keep my word to myself?','Where did I tolerate misalignment?','Where did I choose growth over comfort?']}
+};
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════ */
+var qIdx=0, answers={};
+var editingQuizId=null;
+var trendChart=null, trendWindow='week';
+
+/* ════════════════════════════════════════════════════════════
+   API KEY
+════════════════════════════════════════════════════════════ */
+function getApiKey(){return localStorage.getItem('los_api_key')||'';}
+function saveApiKey(){
+  var key=document.getElementById('apikey-input').value.trim();
+  if(!key){alert('Please enter a key.');return;}
+  if(!key.startsWith('sk-')){alert('That doesn\'t look like a valid Anthropic key. It should start with sk-ant-...');return;}
+  localStorage.setItem('los_api_key',key);
+  updateKeyUI();
+  closeModal('modal-apikey');
+}
+function clearApiKey(){
+  if(!confirm('Remove your API key? AI features will be disabled.'))return;
+  localStorage.removeItem('los_api_key');
+  updateKeyUI();
+  closeModal('modal-apikey');
+}
+function updateKeyUI(){
+  var key=getApiKey();
+  var hasKey=!!key;
+  var hdrBtn=document.getElementById('btn-hdr-key');
+  var settingsDot=document.getElementById('settings-key-dot');
+  var settingsText=document.getElementById('settings-key-text');
+  if(hdrBtn){hdrBtn.className='btn-hdr'+(hasKey?' active-key':'');hdrBtn.textContent=hasKey?'API Key ✓':'API Key';}
+  if(settingsDot){settingsDot.className='key-dot '+(hasKey?'set':'unset');}
+  if(settingsText){settingsText.textContent=hasKey?'Key saved — AI features enabled':'No key saved — AI features disabled';}
+  // Update modal
+  var dot=document.getElementById('key-status-dot');
+  var txt=document.getElementById('key-status-text');
+  var disp=document.getElementById('key-status-display');
+  var clearBtn=document.getElementById('btn-clear-key');
+  if(dot){dot.className='key-dot '+(hasKey?'set':'unset');}
+  if(txt){txt.textContent=hasKey?'Key saved (ends in …'+key.slice(-4)+')':'No key saved';}
+  if(disp){disp.style.display='flex';}
+  if(clearBtn){clearBtn.style.display=hasKey?'block':'none';}
+  if(document.getElementById('apikey-input')&&hasKey){document.getElementById('apikey-input').value='';}
+}
+function openApiKeyModal(){
+  updateKeyUI();
+  openModal('modal-apikey');
+}
+function apiCall(messages,maxTokens){
+  var key=getApiKey();
+  if(!key) return Promise.reject(new Error('NO_KEY'));
+  return fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens||1000,messages:messages})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.error)throw new Error(d.error.message);
+    return d;
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   MODAL HELPERS
+════════════════════════════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+/* ════════════════════════════════════════════════════════════
+   QUIZ RENDER
+════════════════════════════════════════════════════════════ */
+function renderQuestion(editMode){
+  var q=QUIZ[qIdx];
+  if(!editMode){
+    var pct=Math.round((qIdx/QUIZ.length)*100);
+    document.getElementById('quiz-progress').style.width=pct+'%';
+    document.getElementById('quiz-progress-label').textContent='Question '+(qIdx+1)+' of '+QUIZ.length;
+    document.getElementById('btn-back').style.visibility=qIdx>0?'visible':'hidden';
+    document.getElementById('btn-next').textContent=qIdx===QUIZ.length-1?'Build My System →':'Continue →';
+  }
+  var html='<div class="quiz-question">';
+  if(!editMode)html+='<div class="q-number">'+String(qIdx+1).padStart(2,'0')+'</div>';
+  html+='<div class="q-text">'+escHtml(q.text)+'</div>';
+  if(q.sub)html+='<div class="q-sub">'+escHtml(q.sub)+'</div>';
+  if(q.type==='text'){
+    var sv=answers[q.id]||'';
+    html+='<textarea class="q-text-input" id="q-input" placeholder="'+(q.placeholder||'')+'">'+escHtml(sv)+'</textarea>';
+  } else if(q.type==='single'){
+    html+='<div class="q-options">';
+    q.options.forEach(function(opt){
+      var sel=answers[q.id]===opt.val?'selected':'';
+      html+='<button class="q-option '+sel+'" onclick="selectSingle(\''+q.id+'\',\''+opt.val+'\',this)">'+
+        '<div class="q-option-marker"></div><div class="q-option-text">'+
+        '<div class="q-option-label">'+escHtml(opt.label)+'</div>'+
+        (opt.desc?'<div class="q-option-desc">'+escHtml(opt.desc)+'</div>':'')+
+        '</div></button>';
+    });
+    html+='</div>';
+  } else if(q.type==='multi'){
+    html+='<div class="q-multi-note">Select up to '+(q.max||4)+'</div><div class="q-options">';
+    var sv2=answers[q.id]||[];
+    q.options.forEach(function(opt){
+      var sel=sv2.includes(opt.val)?'selected':'';
+      html+='<button class="q-option multi '+sel+'" onclick="selectMulti(\''+q.id+'\',\''+opt.val+'\',this,'+q.max+')">'+
+        '<div class="q-option-marker"></div><div class="q-option-text">'+
+        '<div class="q-option-label">'+escHtml(opt.label)+'</div>'+
+        (opt.desc?'<div class="q-option-desc">'+escHtml(opt.desc)+'</div>':'')+
+        '</div></button>';
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+function renderQuizScreen(){document.getElementById('quiz-question-container').innerHTML=renderQuestion(false);}
+
+function selectSingle(id,val,btn){
+  answers[id]=val;
+  document.querySelectorAll('.q-option').forEach(function(b){b.classList.remove('selected');});
+  btn.classList.add('selected');
+}
+function selectMulti(id,val,btn,max){
+  var arr=answers[id]||[];
+  if(arr.includes(val)){arr=arr.filter(function(v){return v!==val;});btn.classList.remove('selected');}
+  else{if(arr.length>=max){alert('Please select up to '+max+' options.');return;}arr.push(val);btn.classList.add('selected');}
+  answers[id]=arr;
+}
+function quizNext(){
+  var q=QUIZ[qIdx];
+  if(q.type==='text'){var v=document.getElementById('q-input').value.trim();if(!v){alert('Please enter your answer.');return;}answers[q.id]=v;}
+  else if(q.type==='single'&&!answers[q.id]){alert('Please select an option.');return;}
+  else if(q.type==='multi'&&(!answers[q.id]||!answers[q.id].length)){alert('Please select at least one option.');return;}
+  qIdx++;
+  if(qIdx>=QUIZ.length)startGeneration();
+  else renderQuizScreen();
+}
+function quizBack(){if(qIdx>0){qIdx--;renderQuizScreen();}}
+
+/* ════════════════════════════════════════════════════════════
+   EDIT QUIZ ANSWERS
+════════════════════════════════════════════════════════════ */
+function renderSettingsAnswers(){
+  var container=document.getElementById('quiz-answers-list');
+  if(!container)return;
+  var html='';
+  QUIZ.forEach(function(q){
+    var ans=answers[q.id];
+    var display='';
+    if(Array.isArray(ans)){display=ans.join(', ');}
+    else if(typeof ans==='string'){display=ans;}
+    else{display='—';}
+    html+='<div class="quiz-answer-row">'+
+      '<div class="qa-question">'+escHtml(QUIZ_LABELS[q.id]||q.id)+'</div>'+
+      '<div class="qa-answer">'+escHtml(display)+'</div>'+
+      '<button class="btn-edit-q" onclick="openEditQuiz(\''+q.id+'\')">Edit</button>'+
+      '</div>';
+  });
+  container.innerHTML=html;
+}
+
+function openEditQuiz(qId){
+  editingQuizId=qId;
+  var qDef=QUIZ.find(function(q){return q.id===qId;});
+  if(!qDef)return;
+  document.getElementById('edit-modal-title').textContent='Edit: '+escHtml(QUIZ_LABELS[qId]||qId);
+  // Temporarily swap qIdx to render this question's options
+  var origIdx=qIdx;
+  qIdx=QUIZ.indexOf(qDef);
+  document.getElementById('edit-modal-body').innerHTML=renderQuestion(true);
+  qIdx=origIdx;
+  openModal('modal-edit-quiz');
+}
+
+function saveQuizEdit(){
+  var qDef=QUIZ.find(function(q){return q.id===editingQuizId;});
+  if(!qDef){closeModal('modal-edit-quiz');return;}
+  // Read current value from modal body
+  if(qDef.type==='text'){
+    var inp=document.querySelector('#edit-modal-body .q-text-input');
+    if(inp&&inp.value.trim()) answers[editingQuizId]=inp.value.trim();
+  }
+  // For single/multi, answers updated live via selectSingle/selectMulti
+  // Validate
+  if(!answers[editingQuizId]||(Array.isArray(answers[editingQuizId])&&!answers[editingQuizId].length)){
+    alert('Please make a selection.');return;
+  }
+  closeModal('modal-edit-quiz');
+  // If colorVibe changed, reapply theme immediately
+  if(editingQuizId==='colorVibe'){
+    var theme=COLOR_THEMES[answers.colorVibe]||COLOR_THEMES.forest;
+    applyTheme(theme);
+  }
+  // Rebuild dashboard (don't touch saved entries)
+  savePersisted();
+  startGeneration();
+}
+
+/* ════════════════════════════════════════════════════════════
+   GENERATION
+════════════════════════════════════════════════════════════ */
+function startGeneration(){
+  showScreen('generating');
+  var steps=['gstep-1','gstep-2','gstep-3','gstep-4','gstep-5'];
+  var i=0;
+  function tick(){
+    if(i>0){var prev=document.getElementById(steps[i-1]);if(prev)prev.className='gen-step done';}
+    if(i<steps.length){var el=document.getElementById(steps[i]);if(el)el.className='gen-step active';i++;setTimeout(tick,600);}
+  }
+  tick();
+  buildPersonalization();
+}
+
+function applyTheme(theme){
+  document.documentElement.style.setProperty('--user-accent',theme.accent);
+  document.documentElement.style.setProperty('--user-accent-light',theme.accentLight);
+  document.documentElement.style.setProperty('--user-accent2',theme.accent2);
+}
+
+function buildPersonalization(){
+  var theme=COLOR_THEMES[answers.colorVibe]||COLOR_THEMES.forest;
+  applyTheme(theme);
+  var selected=answers.lifeAreas||['career','health','self'];
+  var pillars=selected.slice(0,5);
+  if(!pillars.includes('self')&&pillars.length<5)pillars.push('self');
+  window.USER_PILLARS=pillars;
+
+  if(!getApiKey()){
+    var fallback={
+      tagline:'Living with intention',
+      identityLines:['I follow through on what matters most.','I hold my standards without apology.','I choose myself — consistently.'],
+      nonNegotiables:[{label:'Workouts',value:'4×',unit:'per week'},{label:'Nutrition',value:'Daily',unit:'consistency'},{label:'Sleep',value:'by 10pm',unit:'weeknights'}],
+      filterPrompt:'Does this align with who I\'m becoming?',
+      riskPrompt:'Where might I abandon my standards today?'
+    };
+    window.USER_PROFILE=fallback;
+    savePersisted();
+    buildDashboard(fallback);
+    setTimeout(function(){showScreen('dashboard');refreshDashboard();},600);
+    return;
+  }
+
+  var prompt='Build a personalized life operating system for someone. Based on quiz answers, generate a JSON object (no markdown, no extra text).\n\n'+
+    'Quiz answers:\n- Name: '+answers.name+'\n- Life areas: '+JSON.stringify(answers.lifeAreas)+'\n- Challenge: '+answers.coreStruggle+
+    '\n- Motivation: '+answers.motivation+'\n- Identity: '+answers.identity+'\n- Self-abandonment: '+JSON.stringify(answers.selfLeadership)+
+    '\n- Health non-negotiables: '+JSON.stringify(answers.healthNonNeg)+'\n- Timeframe: '+answers.timeframe+'\n- Tone: '+answers.tone+'\n\n'+
+    'Return ONLY:\n{"tagline":"<2-6 word personal tagline>","identityLines":["<line1>","<line2>","<line3>"],'+
+    '"nonNegotiables":[{"label":"<3 words max>","value":"<e.g. 4x>","unit":"<e.g. per week>"},{"label":"...","value":"...","unit":"..."},{"label":"...","value":"...","unit":"..."}],'+
+    '"filterPrompt":"<daily alignment question>","riskPrompt":"<daily risk awareness question>"}\n\n'+
+    'identityLines: 3 powerful first-person statements rooted in their answers. No clichés.\n'+
+    'tagline: ultra-personal, rooted in motivation. Not generic.\nTone: '+answers.tone+'.';
+
+  apiCall([{role:'user',content:prompt}],1000)
+  .then(function(data){
+    var txt=data.content&&data.content[0]?data.content[0].text:'';
+    var parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    window.USER_PROFILE=parsed;
+    savePersisted();
+    buildDashboard(parsed);
+    setTimeout(function(){
+      showScreen('dashboard');
+      fetchQuote('weekly');fetchQuote('daily');fetchQuote('review');
+      refreshDashboard();
+    },500);
+  }).catch(function(err){
+    console.error(err);
+    var fallback={tagline:'Living with intention',identityLines:['I follow through on what matters most.','I hold my standards without apology.','I choose myself — consistently.'],
+      nonNegotiables:[{label:'Workouts',value:'4×',unit:'per week'},{label:'Nutrition',value:'Daily',unit:'consistency'},{label:'Sleep',value:'by 10pm',unit:'weeknights'}],
+      filterPrompt:'Does this align with who I\'m becoming?',riskPrompt:'Where might I abandon my standards today?'};
+    window.USER_PROFILE=fallback;
+    savePersisted();
+    buildDashboard(fallback);
+    setTimeout(function(){showScreen('dashboard');refreshDashboard();},600);
+  });
+}
+
+function savePersisted(){
+  localStorage.setItem('los_universal_answers',JSON.stringify(answers));
+  localStorage.setItem('los_universal_pillars',JSON.stringify(window.USER_PILLARS||[]));
+  localStorage.setItem('los_universal_profile',JSON.stringify(window.USER_PROFILE||{}));
+  var theme=COLOR_THEMES[answers.colorVibe]||COLOR_THEMES.forest;
+  localStorage.setItem('los_universal_theme',JSON.stringify(theme));
+}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD BUILD
+════════════════════════════════════════════════════════════ */
+function getPillarDef(key){return PILLAR_MAP[key]||{label:key,color:'#4A6E5A',qs:[]};}
+
+function buildDashboard(profile){
+  document.getElementById('dash-username').textContent=answers.name||'';
+  document.getElementById('dash-tagline').textContent=profile.tagline||'Living with intention';
+  var mantraHtml='';
+  (profile.identityLines||[]).forEach(function(line){
+    mantraHtml+='<div class="mantra-line"><div class="mantra-dot"></div><div class="mantra-text">'+escHtml(line)+'</div></div>';
+  });
+  document.getElementById('identity-mantra').innerHTML=mantraHtml;
+  var identityShort=(profile.identityLines&&profile.identityLines[0])||'I follow through, hold my standards, and don\'t abandon myself.';
+  ['weekly','daily','review'].forEach(function(t){var el=document.getElementById(t+'-identity-bar');if(el)el.textContent=identityShort;});
+  var nnHtml='';
+  (profile.nonNegotiables||[]).forEach(function(nn){
+    nnHtml+='<div style="background:var(--accent-light);border-radius:12px;padding:1rem;text-align:center;">'+
+      '<div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;">'+escHtml(nn.label)+'</div>'+
+      '<div style="font-size:26px;font-weight:600;color:var(--accent);line-height:1.1;">'+escHtml(nn.value)+'</div>'+
+      '<div style="font-size:11px;color:var(--ink-light);margin-top:3px;">'+escHtml(nn.unit)+'</div></div>';
+  });
+  document.getElementById('non-negotiables-grid').innerHTML=nnHtml;
+  if(profile.filterPrompt){var fp=document.getElementById('daily-filter-prompt');if(fp)fp.textContent=profile.filterPrompt;}
+  if(profile.riskPrompt){var rq=document.getElementById('daily-risk-q');if(rq)rq.textContent=profile.riskPrompt;}
+  buildPillarVitals();
+  buildRatingGrid('weekly-rating-grid','wr-');
+  buildRatingGrid('daily-rating-grid','dr-');
+  buildWeeklyPillarActions();
+  buildDailyYN();
+  buildReviewPillarCards();
+  updateKeyUI();
+  renderSettingsAnswers();
+  ['weekly','daily','review'].forEach(function(tab){rebuildSelect(tab,null);rebuildDrawer(tab);});
+}
+
+function buildPillarVitals(){
+  var grid=document.getElementById('pillar-vitals-grid');if(!grid)return;
+  grid.innerHTML='';
+  (window.USER_PILLARS||[]).forEach(function(p){
+    var def=getPillarDef(p);
+    var card=document.createElement('div');card.className='pv-card';card.id='pv-'+p;
+    card.style.setProperty('--pillar-color',def.color);
+    card.innerHTML='<div class="pv-name">'+escHtml(def.label.split('/')[0].trim())+'</div>'+
+      '<div class="pv-score dim" id="pvs-'+p+'">—</div>'+
+      '<div class="pv-bar-wrap"><div class="pv-bar" id="pvb-'+p+'" style="width:0%"></div></div>'+
+      '<div class="pv-trend" id="pvt-'+p+'">no data</div>';
+    grid.appendChild(card);
+  });
+}
+
+function buildRatingGrid(containerId,prefix){
+  var grid=document.getElementById(containerId);if(!grid)return;
+  grid.innerHTML='';
+  (window.USER_PILLARS||[]).forEach(function(p){
+    var def=getPillarDef(p);
+    var card=document.createElement('div');card.className='pillar-rating-card';
+    card.style.setProperty('--pillar-color',def.color);
+    var dots='';for(var i=1;i<=10;i++)dots+='<button class="rdot" data-val="'+i+'" data-pillar="'+p+'" data-prefix="'+prefix+'" onclick="rateClick(this)">'+i+'</button>';
+    card.innerHTML='<div class="prc-name" style="color:'+def.color+'">'+escHtml(def.label.split('/')[0].trim())+'</div>'+
+      '<div class="rating-dots" id="'+prefix+p+'">'+dots+'</div>'+
+      '<div class="prc-score-display" id="'+(prefix==='wr-'?'wrs-':'drs-')+p+'" style="color:'+def.color+'">—</div>';
+    grid.appendChild(card);
+  });
+}
+
+function buildWeeklyPillarActions(){
+  var container=document.getElementById('weekly-pillar-actions');if(!container)return;
+  container.innerHTML='';
+  (window.USER_PILLARS||[]).forEach(function(p){
+    var def=getPillarDef(p);
+    var card=document.createElement('div');card.className='pillar-plan-card';
+    card.style.setProperty('--pillar-color',def.color);
+    card.innerHTML='<div class="pillar-plan-name" style="color:'+def.color+'">'+escHtml(def.label)+'</div>'+
+      '<div class="action-line"><div class="action-num">1</div><input type="text" id="w-'+p+'1" placeholder="Action…"/></div>'+
+      '<div class="action-line"><div class="action-num">2</div><input type="text" id="w-'+p+'2" placeholder="Action…"/></div>'+
+      '<div class="action-line"><div class="action-num">3</div><input type="text" id="w-'+p+'3" placeholder="Optional…"/></div>';
+    container.appendChild(card);
+  });
+}
+
+function buildDailyYN(){
+  var card=document.getElementById('daily-yn-card');if(!card)return;
+  var rows=[
+    {key:'d-yn-top3',label:'Complete my top 3 priorities'},
+    {key:'d-yn-aligned',label:'Stay aligned (values, not emotion)'},
+    {key:'d-yn-boundaries',label:'Hold my boundaries'},
+    {key:'d-yn-overgive',label:'Overgive emotionally <span style="font-size:11px;color:var(--ink-light);">(N = good)</span>'},
+    {key:'d-yn-bed',label:'Honor my sleep commitment'},
+    {key:'d-yn-workout',label:'Workout completed'},
+    {key:'d-yn-nutrition',label:'Nutrition consistent'}
+  ];
+  var html='<div style="font-family:\'Cormorant Garamond\',Georgia,serif;font-size:18px;font-weight:400;color:var(--ink);margin-bottom:1rem;">Did I…?</div>';
+  rows.forEach(function(r){
+    html+='<div class="yn-row"><span class="yn-label">'+r.label+'</span>'+
+      '<div class="yn-btns" data-key="'+r.key+'"><button class="yn-btn" onclick="toggleYN(this,\'y\')">Y</button><button class="yn-btn" onclick="toggleYN(this,\'n\')">N</button></div></div>';
+  });
+  card.innerHTML=html;
+}
+
+function buildReviewPillarCards(){
+  var container=document.getElementById('review-pillar-cards');if(!container)return;
+  container.innerHTML='';
+  (window.USER_PILLARS||[]).forEach(function(p){
+    var def=getPillarDef(p);
+    var card=document.createElement('div');card.className='pillar-full-card';
+    card.innerHTML='<div class="pillar-full-header"><div class="pillar-dot" style="background:'+def.color+'"></div>'+
+      '<div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:'+def.color+'">'+escHtml(def.label)+'</div></div>'+
+      '<div class="review-q">'+escHtml((def.qs||[]).join(' · '))+'</div>'+
+      '<div class="win-adj-row">'+
+      '<div><div class="win-adj-label">Win</div><textarea class="textarea-sm" id="r-'+p+'-win" placeholder="What went well…" style="width:100%;"></textarea></div>'+
+      '<div><div class="win-adj-label">Adjustment</div><textarea class="textarea-sm" id="r-'+p+'-adj" placeholder="What to shift…" style="width:100%;"></textarea></div>'+
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   QUOTES
+════════════════════════════════════════════════════════════ */
+function fetchQuote(section){
+  var textEl=document.getElementById(section+'-quote-text');
+  var attrEl=document.getElementById(section+'-quote-attr');
+  if(!textEl)return;
+  if(!getApiKey()){
+    var fb={weekly:'"The week ahead is not a test. It is an invitation."',daily:'"Today, choose the version of yourself you\'ve been working toward."',review:'"The honest look backward is the most courageous act of leadership."'};
+    textEl.textContent=fb[section]||fb.daily;if(attrEl)attrEl.textContent='';return;
+  }
+  textEl.textContent='…';if(attrEl)attrEl.textContent='';
+  var profile=window.USER_PROFILE||{};
+  var pillars=(window.USER_PILLARS||[]).map(function(p){return getPillarDef(p).label;}).join(', ');
+  var sLabel=section==='weekly'?'weekly planning and intention-setting':section==='daily'?'daily commitment and aligned action':'weekly reflection and honest self-assessment';
+  var prompt='Generate a single original inspirational quote for someone doing their '+sLabel+'. '+
+    'Their life pillars: '+pillars+'. Core motivation: '+(answers.motivation||'growth')+'. Tone: '+(answers.tone||'warm')+'.\n\n'+
+    'The quote should feel original, poetic but grounded, under 40 words.\n'+
+    'Return ONLY JSON: {"quote":"<the quote>","attribution":"<fictional but plausible author or Anonymous>"}';
+  apiCall([{role:'user',content:prompt}],300)
+  .then(function(data){
+    var txt=data.content&&data.content[0]?data.content[0].text:'';
+    var parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    textEl.textContent='"'+parsed.quote+'"';
+    if(attrEl)attrEl.textContent='— '+parsed.attribution;
+  }).catch(function(){
+    var fb={weekly:'"The week ahead is not a test. It is an invitation."',daily:'"Today, choose the version of yourself you\'ve been working toward."',review:'"The honest look backward is the most courageous act of leadership."'};
+    textEl.textContent=fb[section]||fb.daily;if(attrEl)attrEl.textContent='';
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   UI INTERACTIONS
+════════════════════════════════════════════════════════════ */
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  var panel=document.getElementById('tab-'+id);if(panel)panel.classList.add('active');
+  if(btn&&btn.classList)btn.classList.add('active');
+  if(id==='overview')refreshDashboard();
+  if(id==='review')autoPopulatePattern();
+  if(id==='settings')renderSettingsAnswers();
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function toggleYN(btn,type){
+  var pair=btn.closest('.yn-btns');
+  pair.querySelectorAll('.yn-btn').forEach(function(b){b.classList.remove('y-selected','n-selected');});
+  btn.classList.add(type==='y'?'y-selected':'n-selected');
+}
+function selectScore(dot,groupId){
+  var parent=document.getElementById(groupId);
+  if(parent)parent.querySelectorAll('.score-dot').forEach(function(d){d.classList.remove('selected');});
+  dot.classList.add('selected');
+}
+function toggleDrawer(tab){
+  var body=document.getElementById(tab+'-body');var toggle=document.getElementById(tab+'-toggle');
+  var open=body.classList.toggle('open');toggle.textContent=open?'▾':'▸';
+}
+function escHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ════════════════════════════════════════════════════════════
+   RATING DOTS
+════════════════════════════════════════════════════════════ */
+function rateClick(btn){
+  var p=btn.dataset.pillar,prefix=btn.dataset.prefix;
+  var container=document.getElementById(prefix+p);if(!container)return;
+  container.querySelectorAll('.rdot').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+  var sid=(prefix==='wr-')?'wrs-'+p:'drs-'+p;
+  var scoreEl=document.getElementById(sid);
+  var def=getPillarDef(p);
+  if(scoreEl){scoreEl.textContent=btn.dataset.val;scoreEl.style.color=def.color;}
+}
+function getRating(prefix,p){
+  var c=document.getElementById(prefix+p);if(!c)return null;
+  var s=c.querySelector('.rdot.sel');return s?parseInt(s.dataset.val):null;
+}
+function setRating(prefix,p,val){
+  var c=document.getElementById(prefix+p);if(!c||!val)return;
+  c.querySelectorAll('.rdot').forEach(function(b){b.classList.toggle('sel',parseInt(b.dataset.val)===parseInt(val));});
+  var sid=(prefix==='wr-')?'wrs-'+p:'drs-'+p;
+  var scoreEl=document.getElementById(sid);
+  if(scoreEl){scoreEl.textContent=val;scoreEl.style.color=getPillarDef(p).color;}
+}
+function clearRatings(prefix,p){
+  var c=document.getElementById(prefix+p);if(!c)return;
+  c.querySelectorAll('.rdot').forEach(function(b){b.classList.remove('sel');});
+  var sid=(prefix==='wr-')?'wrs-'+p:'drs-'+p;
+  var el=document.getElementById(sid);if(el)el.textContent='—';
+}
+
+/* ════════════════════════════════════════════════════════════
+   READ / RESTORE / CLEAR FORM
+════════════════════════════════════════════════════════════ */
+function fv(id){var el=document.getElementById(id);return el?el.value:'';}
+function getYN(key){var el=document.querySelector('[data-key="'+key+'"]');if(!el)return '';return el.querySelector('.y-selected')?'y':(el.querySelector('.n-selected')?'n':'');}
+function getScore(gid){var el=document.getElementById(gid);if(!el)return '';var s=el.querySelector('.selected');return s?s.textContent:'';}
+function readRatings(prefix){var r={};(window.USER_PILLARS||[]).forEach(function(p){r[p]=getRating(prefix,p);});return r;}
+
+function readForm(tab){
+  var pillars=window.USER_PILLARS||[];
+  if(tab==='weekly'){
+    var d={date:fv('w-date'),standard:fv('w-standard'),p1:fv('w-p1'),p2:fv('w-p2'),p3:fv('w-p3'),ratings:readRatings('wr-')};
+    pillars.forEach(function(p){d['p_'+p+'1']=fv('w-'+p+'1');d['p_'+p+'2']=fv('w-'+p+'2');d['p_'+p+'3']=fv('w-'+p+'3');});
+    return d;
+  }
+  if(tab==='daily') return {
+    date:fv('d-date'),win:fv('d-win'),p1:fv('d-p1'),p2:fv('d-p2'),p3:fv('d-p3'),risk:fv('d-risk'),
+    ynTop3:getYN('d-yn-top3'),ynAligned:getYN('d-yn-aligned'),ynBoundaries:getYN('d-yn-boundaries'),
+    ynOvergive:getYN('d-yn-overgive'),ynBed:getYN('d-yn-bed'),ynWorkout:getYN('d-yn-workout'),ynNutrition:getYN('d-yn-nutrition'),
+    energy:getScore('d-energy'),abandon:fv('d-abandon'),daywin:fv('d-daywin'),ratings:readRatings('dr-')
+  };
+  if(tab==='review'){
+    var d={date:fv('r-date'),align:getScore('r-align'),pattern:fv('r-pattern'),truth:fv('r-truth'),
+      nw1:fv('r-nw1'),nw2:fv('r-nw2'),nw3:fv('r-nw3'),nwStandard:fv('r-nw-standard'),nwBoundary:fv('r-nw-boundary')};
+    (window.USER_PILLARS||[]).forEach(function(p){d['r_'+p+'_win']=fv('r-'+p+'-win');d['r_'+p+'_adj']=fv('r-'+p+'-adj');});
+    return d;
+  }
+  return {};
+}
+function setVal(id,val){var el=document.getElementById(id);if(el&&val!==undefined)el.value=val;}
+function setYN(key,val){
+  var el=document.querySelector('[data-key="'+key+'"]');if(!el||!val)return;
+  el.querySelectorAll('.yn-btn').forEach(function(b){b.classList.remove('y-selected','n-selected');});
+  var btn=val==='y'?el.querySelector('.yn-btn:first-child'):el.querySelector('.yn-btn:last-child');
+  if(btn)btn.classList.add(val==='y'?'y-selected':'n-selected');
+}
+function setScore(gid,val){
+  var el=document.getElementById(gid);if(!el||!val)return;
+  el.querySelectorAll('.score-dot').forEach(function(d){d.classList.toggle('selected',d.textContent===val);});
+}
+function restoreForm(tab,d){
+  var pillars=window.USER_PILLARS||[];
+  if(tab==='weekly'){
+    setVal('w-date',d.date);setVal('w-standard',d.standard);setVal('w-p1',d.p1);setVal('w-p2',d.p2);setVal('w-p3',d.p3);
+    pillars.forEach(function(p){setVal('w-'+p+'1',d['p_'+p+'1']);setVal('w-'+p+'2',d['p_'+p+'2']);setVal('w-'+p+'3',d['p_'+p+'3']);});
+    if(d.ratings)pillars.forEach(function(p){setRating('wr-',p,d.ratings[p]);});
+  } else if(tab==='daily'){
+    setVal('d-date',d.date);setVal('d-win',d.win);setVal('d-p1',d.p1);setVal('d-p2',d.p2);setVal('d-p3',d.p3);setVal('d-risk',d.risk);
+    setYN('d-yn-top3',d.ynTop3);setYN('d-yn-aligned',d.ynAligned);setYN('d-yn-boundaries',d.ynBoundaries);
+    setYN('d-yn-overgive',d.ynOvergive);setYN('d-yn-bed',d.ynBed);setYN('d-yn-workout',d.ynWorkout);setYN('d-yn-nutrition',d.ynNutrition);
+    setScore('d-energy',d.energy);setVal('d-abandon',d.abandon);setVal('d-daywin',d.daywin);
+    if(d.ratings)pillars.forEach(function(p){setRating('dr-',p,d.ratings[p]);});
+  } else if(tab==='review'){
+    setVal('r-date',d.date);setScore('r-align',d.align);setVal('r-pattern',d.pattern);setVal('r-truth',d.truth);
+    setVal('r-nw1',d.nw1);setVal('r-nw2',d.nw2);setVal('r-nw3',d.nw3);setVal('r-nw-standard',d.nwStandard);setVal('r-nw-boundary',d.nwBoundary);
+    pillars.forEach(function(p){setVal('r-'+p+'-win',d['r_'+p+'_win']);setVal('r-'+p+'-adj',d['r_'+p+'_adj']);});
+  }
+}
+function clearForm(tab){
+  var form=document.getElementById(tab+'-form');if(!form)return;
+  form.querySelectorAll('input[type="text"],input[type="date"],textarea').forEach(function(el){el.value='';});
+  form.querySelectorAll('.yn-btn').forEach(function(b){b.classList.remove('y-selected','n-selected');});
+  form.querySelectorAll('.score-dot').forEach(function(d){d.classList.remove('selected');});
+  (window.USER_PILLARS||[]).forEach(function(p){
+    if(tab==='weekly')clearRatings('wr-',p);
+    if(tab==='daily')clearRatings('dr-',p);
+  });
+  if(tab==='review'){
+    var ib=document.getElementById('ai-insights-body');
+    if(ib)ib.innerHTML='<div class="ai-loading">Generate insights based on your pillar ratings and weekly data.</div>';
+    var pn=document.getElementById('pattern-auto-note');if(pn)pn.style.display='none';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════════════════════════ */
+function getEntries(tab){try{return JSON.parse(localStorage.getItem('los_u_'+tab))||[];}catch(e){return [];}}
+function putEntries(tab,arr){localStorage.setItem('los_u_'+tab,JSON.stringify(arr));}
+function entryLabel(tab,d){
+  if(tab==='weekly')return d.date?'Week of '+d.date:(d.standard||'').slice(0,40)||'Untitled plan';
+  if(tab==='daily')return d.date||(d.win||'').slice(0,40)||'Untitled day';
+  return d.date?'Review · '+d.date:'Untitled review';
+}
+function rebuildSelect(tab,selId){
+  var sel=document.getElementById(tab+'-select');if(!sel)return;
+  var entries=getEntries(tab);
+  sel.innerHTML='<option value="">— new entry —</option>';
+  entries.slice().reverse().forEach(function(e){
+    var opt=document.createElement('option');opt.value=e.id;opt.textContent=e.label;
+    if(e.id===selId)opt.selected=true;sel.appendChild(opt);
+  });
+}
+function rebuildDrawer(tab){
+  var entries=getEntries(tab);
+  var body=document.getElementById(tab+'-body');var countEl=document.getElementById(tab+'-count');
+  if(!body||!countEl)return;
+  countEl.textContent=entries.length+' saved';
+  if(!entries.length){body.innerHTML='<div class="no-entries">No saved entries yet.</div>';return;}
+  body.innerHTML='';
+  entries.slice().reverse().forEach(function(e){
+    var saved=new Date(e.savedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    var row=document.createElement('div');row.className='entry-row';
+    row.innerHTML='<span class="entry-row-label">'+escHtml(e.label)+'</span><span class="entry-row-date">'+saved+'</span>'+
+      '<button class="btn-open" onclick="openFromDrawer(\''+tab+'\',\''+e.id+'\')">Open</button>'+
+      '<button class="btn-rm" onclick="rmFromDrawer(\''+tab+'\',\''+e.id+'\')">✕</button>';
+    body.appendChild(row);
+  });
+}
+function saveEntry(tab){
+  var sel=document.getElementById(tab+'-select');
+  var data=readForm(tab),label=entryLabel(tab,data);
+  var entries=getEntries(tab);
+  var id=sel.value||('e_'+Date.now());
+  var idx=entries.findIndex(function(e){return e.id===id;});
+  var entry={id:id,label:label,savedAt:new Date().toISOString(),data:data};
+  if(idx>=0)entries[idx]=entry;else entries.push(entry);
+  putEntries(tab,entries);rebuildSelect(tab,null);rebuildDrawer(tab);clearForm(tab);sel.value='';
+  var toast=document.getElementById(tab+'-toast');
+  if(toast){toast.classList.add('show');setTimeout(function(){toast.classList.remove('show');},2000);}
+  fetchQuote(tab);refreshDashboard();
+}
+function loadEntry(tab){
+  var sel=document.getElementById(tab+'-select');var id=sel.value;
+  if(!id){clearForm(tab);return;}
+  var entry=getEntries(tab).find(function(e){return e.id===id;});
+  if(entry)restoreForm(tab,entry.data);
+}
+function newEntry(tab){document.getElementById(tab+'-select').value='';clearForm(tab);fetchQuote(tab);}
+function deleteEntry(tab){
+  var sel=document.getElementById(tab+'-select');var id=sel.value;
+  if(!id){alert('Select a saved entry to delete.');return;}
+  if(!confirm('Delete this entry?'))return;
+  var entries=getEntries(tab).filter(function(e){return e.id!==id;});
+  putEntries(tab,entries);rebuildSelect(tab,null);rebuildDrawer(tab);clearForm(tab);refreshDashboard();
+}
+function openFromDrawer(tab,id){document.getElementById(tab+'-select').value=id;loadEntry(tab);}
+function rmFromDrawer(tab,id){
+  if(!confirm('Delete this entry?'))return;
+  var entries=getEntries(tab).filter(function(e){return e.id!==id;});
+  putEntries(tab,entries);
+  var sel=document.getElementById(tab+'-select');
+  if(sel.value===id)clearForm(tab);
+  rebuildSelect(tab,sel.value!==id?sel.value:null);rebuildDrawer(tab);refreshDashboard();
+}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD REFRESH
+════════════════════════════════════════════════════════════ */
+function getMostRecent(pillar){
+  var all=[];
+  ['daily','weekly'].forEach(function(tab){
+    getEntries(tab).forEach(function(e){
+      if(e.data&&e.data.ratings&&e.data.ratings[pillar]!=null)
+        all.push({val:e.data.ratings[pillar],date:e.savedAt});
+    });
+  });
+  all.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+  return all.length?all:null;
+}
+function refreshDashboard(){
+  (window.USER_PILLARS||[]).forEach(function(p){
+    var all=getMostRecent(p);
+    var scoreEl=document.getElementById('pvs-'+p);
+    var barEl=document.getElementById('pvb-'+p);
+    var trendEl=document.getElementById('pvt-'+p);
+    if(!scoreEl)return;
+    if(!all){
+      scoreEl.textContent='—';scoreEl.classList.add('dim');
+      if(barEl)barEl.style.width='0%';
+      if(trendEl){trendEl.textContent='no data';trendEl.className='pv-trend';}return;
+    }
+    var cur=all[0].val;scoreEl.textContent=cur;scoreEl.classList.remove('dim');
+    if(barEl)barEl.style.width=(cur*10)+'%';
+    if(trendEl&&all.length>1){
+      var diff=cur-all[1].val;
+      if(diff>0){trendEl.textContent='▲ '+diff;trendEl.className='pv-trend up';}
+      else if(diff<0){trendEl.textContent='▼ '+Math.abs(diff);trendEl.className='pv-trend down';}
+      else{trendEl.textContent='→ stable';trendEl.className='pv-trend';}
+    } else if(trendEl){trendEl.textContent='first entry';trendEl.className='pv-trend';}
+  });
+  renderTrendChart();
+}
+
+/* ════════════════════════════════════════════════════════════
+   TREND CHART
+════════════════════════════════════════════════════════════ */
+function setTrendWindow(w,btn){
+  trendWindow=w;
+  document.querySelectorAll('.trend-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');renderTrendChart();
+}
+function renderTrendChart(){
+  var now=new Date(),cutoff=new Date();
+  if(trendWindow==='week')cutoff.setDate(now.getDate()-7);
+  else if(trendWindow==='month')cutoff.setDate(now.getDate()-30);
+  else cutoff.setFullYear(now.getFullYear()-1);
+  var points=[];
+  ['daily','weekly'].forEach(function(tab){
+    getEntries(tab).forEach(function(e){
+      if(!e.data||!e.data.ratings)return;
+      var d=e.data.date?new Date(e.data.date):new Date(e.savedAt);
+      if(d>=cutoff)points.push({date:d,ratings:e.data.ratings});
+    });
+  });
+  points.sort(function(a,b){return a.date-b.date;});
+  var noData=document.getElementById('trend-no-data');
+  var canvas=document.getElementById('trendChart');
+  if(!canvas)return;
+  if(!points.length){
+    if(trendChart){trendChart.destroy();trendChart=null;}
+    if(noData)noData.style.display='block';return;
+  }
+  if(noData)noData.style.display='none';
+  var labels=points.map(function(p){return p.date.toLocaleDateString('en-US',{month:'short',day:'numeric'});});
+  var datasets=(window.USER_PILLARS||[]).map(function(p){
+    var def=getPillarDef(p);
+    return {label:def.label.split('/')[0].trim(),data:points.map(function(pt){return pt.ratings[p]||null;}),
+      borderColor:def.color,backgroundColor:'transparent',borderWidth:2,pointRadius:3,
+      pointBackgroundColor:def.color,tension:0.35,spanGaps:true};
+  });
+  if(trendChart)trendChart.destroy();
+  trendChart=new Chart(canvas.getContext('2d'),{
+    type:'line',data:{labels:labels,datasets:datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{family:"'DM Sans',sans-serif",size:11},padding:12,boxWidth:12,color:'#3D3D3D'}},
+        tooltip:{mode:'index',intersect:false,backgroundColor:'#1A1A1A',titleFont:{family:"'DM Sans'",size:11},bodyFont:{family:"'DM Sans'",size:11},padding:10}},
+      scales:{x:{grid:{color:'rgba(26,26,26,0.06)'},ticks:{font:{family:"'DM Sans'",size:10},color:'#7A7A7A',maxTicksLimit:8}},
+        y:{min:0,max:10,grid:{color:'rgba(26,26,26,0.06)'},ticks:{font:{family:"'DM Sans'",size:10},color:'#7A7A7A',stepSize:2}}}}
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   PATTERN AUTO-POPULATE
+════════════════════════════════════════════════════════════ */
+function getWeekRange(dateStr){
+  var d=dateStr?new Date(dateStr):new Date();
+  var start=new Date(d);start.setDate(d.getDate()-d.getDay());start.setHours(0,0,0,0);
+  var end=new Date(start);end.setDate(start.getDate()+6);end.setHours(23,59,59,999);
+  return {start:start,end:end};
+}
+function autoPopulatePattern(){
+  var range=getWeekRange(fv('r-date'));
+  var daily=getEntries('daily').filter(function(e){
+    var d=e.data&&e.data.date?new Date(e.data.date):new Date(e.savedAt);
+    return d>=range.start&&d<=range.end;
+  });
+  if(!daily.length)return;
+  var patterns=[];
+  var overgive=daily.filter(function(e){return e.data&&e.data.ynOvergive==='y';}).length;
+  var bounds=daily.filter(function(e){return e.data&&e.data.ynBoundaries==='n';}).length;
+  var n=daily.length;
+  if(overgive>=Math.ceil(n/2))patterns.push('Overgiving appeared on '+overgive+' of '+n+' days.');
+  if(bounds>=Math.ceil(n/2))patterns.push('Struggled with boundaries on '+bounds+' days.');
+  var lowPillars={};
+  daily.forEach(function(e){
+    if(!e.data||!e.data.ratings)return;
+    (window.USER_PILLARS||[]).forEach(function(p){if(e.data.ratings[p]!=null&&e.data.ratings[p]<=4)lowPillars[p]=(lowPillars[p]||0)+1;});
+  });
+  Object.keys(lowPillars).forEach(function(p){if(lowPillars[p]>=2)patterns.push(getPillarDef(p).label+' rated low (≤4) on '+lowPillars[p]+' days.');});
+  var patternEl=document.getElementById('r-pattern');
+  var noteEl=document.getElementById('pattern-auto-note');
+  if(patterns.length&&patternEl&&!patternEl.value.trim()){
+    patternEl.value=patterns.join('\n');
+    if(noteEl){noteEl.style.display='flex';document.getElementById('pattern-auto-text').textContent='Auto-detected from '+n+' daily entries this week. Edit freely.';}
+  } else if(patterns.length&&noteEl){
+    noteEl.style.display='flex';document.getElementById('pattern-auto-text').textContent='Patterns found in '+n+' daily entries this week.';
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   AI INSIGHTS
+════════════════════════════════════════════════════════════ */
+function generateInsights(){
+  var btn=document.getElementById('btn-insights');
+  var body=document.getElementById('ai-insights-body');
+  if(!getApiKey()){
+    body.innerHTML='<div class="ai-loading" style="color:var(--warn);">Please add your Anthropic API key in Settings to use AI features.</div>';
+    return;
+  }
+  btn.disabled=true;btn.textContent='Thinking…';
+  body.innerHTML='<div class="ai-loading">Analyzing your week…</div>';
+  var pillars=window.USER_PILLARS||[];
+  var range=getWeekRange(fv('r-date'));
+  var daily=getEntries('daily').filter(function(e){
+    var d=e.data&&e.data.date?new Date(e.data.date):new Date(e.savedAt);
+    return d>=range.start&&d<=range.end;
+  });
+  var pillarSummary=pillars.map(function(p){
+    var vals=[];daily.forEach(function(e){if(e.data&&e.data.ratings&&e.data.ratings[p]!=null)vals.push(e.data.ratings[p]);});
+    var avg=vals.length?(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1):null;
+    return getPillarDef(p).label+': '+(avg?avg+'/10':'no data');
+  }).join(', ');
+  var prompt='Behavioral coach for '+(answers.name||'this person')+'. Analyze their week.\n\n'+
+    'Pillars: '+pillars.map(function(p){return getPillarDef(p).label;}).join(', ')+'\n'+
+    'Pillar ratings avg: '+pillarSummary+'\nAlignment score: '+(getScore('r-align')||'not set')+'/10\n'+
+    'Pattern noted: '+(fv('r-pattern')||'none')+'\nDays logged: '+daily.length+'\nTone: '+(answers.tone||'warm')+'\n\n'+
+    'Return ONLY JSON: {"goals":["g1","g2","g3"],"patterns":["p1","p2"],"blindspots":["b1","b2"]}\n'+
+    'goals: 3 specific next-week priorities based on lowest-rated pillars\n'+
+    'patterns: 2 behavioral patterns (direct, not generic)\nblindspots: 2 honest blind spots\n'+
+    'Under 25 words each. Match tone.';
+  apiCall([{role:'user',content:prompt}],800)
+  .then(function(data){
+    var txt=data.content&&data.content[0]?data.content[0].text:'';
+    var parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    var html='';
+    if(parsed.goals){html+='<div class="ai-section"><div class="ai-section-label">Suggested Priorities</div>';parsed.goals.forEach(function(g){html+='<div class="ai-item"><div class="ai-bullet goal"></div><span>'+escHtml(g)+'</span></div>';});html+='</div>';}
+    if(parsed.patterns){html+='<div class="ai-section"><div class="ai-section-label">Behavioral Patterns</div>';parsed.patterns.forEach(function(p){html+='<div class="ai-item"><div class="ai-bullet risk"></div><span>'+escHtml(p)+'</span></div>';});html+='</div>';}
+    if(parsed.blindspots){html+='<div class="ai-section"><div class="ai-section-label">Potential Blind Spots</div>';parsed.blindspots.forEach(function(b){html+='<div class="ai-item"><div class="ai-bullet blind"></div><span>'+escHtml(b)+'</span></div>';});html+='</div>';}
+    body.innerHTML=html||'<div class="ai-loading">No insights generated.</div>';
+    if(parsed.goals){if(!fv('r-nw1'))setVal('r-nw1',parsed.goals[0]);if(!fv('r-nw2')&&parsed.goals[1])setVal('r-nw2',parsed.goals[1]);if(!fv('r-nw3')&&parsed.goals[2])setVal('r-nw3',parsed.goals[2]);}
+  }).catch(function(err){
+    body.innerHTML='<div class="ai-loading" style="color:var(--warn);">Could not generate insights. Check your API key and try again.</div>';
+    console.error(err);
+  }).finally(function(){btn.disabled=false;btn.textContent='Regenerate Insights';});
+}
+
+/* ════════════════════════════════════════════════════════════
+   GOOGLE DRIVE BACKUP (file-based)
+════════════════════════════════════════════════════════════ */
+function openDriveModal(){openModal('modal-drive');}
+
+function getAllData(){
+  return {
+    version:1,
+    exportedAt:new Date().toISOString(),
+    answers:answers,
+    pillars:window.USER_PILLARS||[],
+    profile:window.USER_PROFILE||{},
+    theme:JSON.parse(localStorage.getItem('los_universal_theme')||'{}'),
+    entries:{
+      weekly:getEntries('weekly'),
+      daily:getEntries('daily'),
+      review:getEntries('review')
+    }
+  };
+}
+
+function downloadBackup(){
+  var data=getAllData();
+  var json=JSON.stringify(data,null,2);
+  var blob=new Blob([json],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='life-os-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showDriveFeedback('Backup downloaded successfully.','var(--accent)');
+}
+
+function triggerRestore(){document.getElementById('restore-file-input').click();}
+
+function restoreFromFile(input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      if(!data.answers||!data.entries){alert('Invalid backup file.');return;}
+      if(!confirm('This will replace your current profile and ALL entries. Past entries cannot be recovered. Continue?'))return;
+      answers=data.answers||{};
+      window.USER_PILLARS=data.pillars||[];
+      window.USER_PROFILE=data.profile||{};
+      if(data.theme)applyTheme(data.theme);
+      if(data.entries){
+        ['weekly','daily','review'].forEach(function(tab){
+          if(data.entries[tab])putEntries(tab,data.entries[tab]);
+        });
+      }
+      savePersisted();
+      buildDashboard(window.USER_PROFILE);
+      showScreen('dashboard');refreshDashboard();
+      closeModal('modal-drive');
+      showDriveFeedback('Restore complete. '+(data.entries.daily||[]).length+' daily, '+(data.entries.weekly||[]).length+' weekly, '+(data.entries.review||[]).length+' review entries loaded.','var(--accent)');
+    }catch(err){alert('Could not read backup file. Make sure it\'s a valid Life OS backup.');console.error(err);}
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+
+function initGoogleDrive(){
+  var clientId=document.getElementById('drive-client-id').value.trim();
+  if(!clientId){alert('Please enter your Google Client ID.');return;}
+  showDriveFeedback('Google Drive auto-sync requires server-side auth. For now, use Download Backup and upload to Drive manually — this gives you the same result with no setup required.','var(--ink-light)');
+}
+
+function showDriveFeedback(msg,color){
+  var el=document.getElementById('drive-feedback');
+  if(el){el.style.display='block';el.style.color=color||'var(--accent)';el.textContent=msg;}
+}
+
+/* ════════════════════════════════════════════════════════════
+   RESET
+════════════════════════════════════════════════════════════ */
+function resetToQuiz(){
+  if(!confirm('This will clear your profile AND all saved entries. This cannot be undone. Continue?'))return;
+  ['los_universal_answers','los_universal_pillars','los_universal_profile','los_universal_theme'].forEach(function(k){localStorage.removeItem(k);});
+  ['weekly','daily','review'].forEach(function(tab){localStorage.removeItem('los_u_'+tab);});
+  answers={};qIdx=0;window.USER_PILLARS=[];window.USER_PROFILE={};
+  renderQuizScreen();showScreen('quiz');
+}
+
+/* ════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════ */
+(function init(){
+  var sa=localStorage.getItem('los_universal_answers');
+  var sp=localStorage.getItem('los_universal_pillars');
+  var spr=localStorage.getItem('los_universal_profile');
+  var sth=localStorage.getItem('los_universal_theme');
+  if(sa&&sp&&spr){
+    try{
+      answers=JSON.parse(sa);
+      window.USER_PILLARS=JSON.parse(sp);
+      window.USER_PROFILE=JSON.parse(spr);
+      if(sth)applyTheme(JSON.parse(sth));
+      buildDashboard(window.USER_PROFILE);
+      showScreen('dashboard');
+      fetchQuote('weekly');fetchQuote('daily');fetchQuote('review');
+      refreshDashboard();
+      return;
+    }catch(e){console.warn('Session restore failed',e);}
+  }
+  renderQuizScreen();
+})();
+</script>
+</body>
+</html>
